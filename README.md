@@ -2,6 +2,10 @@
 
 <h1>Zenkai Pop</h1>
 
+<img src="assets/banner.svg" alt="Zenkai Pop" width="100%">
+
+<br><br>
+
 <img src="assets/highlights.svg" alt="Phone control center, Zenkai Pad equalizer, Edit Desktop, shader wallpaper transitions, two lockscreens, installs from a bare Arch" width="82%">
 
 <br>
