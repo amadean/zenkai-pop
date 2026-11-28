@@ -78,6 +78,7 @@ Variants {
 
         // Nothing stays armed from one opening to the next.
         onVisibleChanged: if (!win.visible) win.kb = KL.initial()
+        Component.onCompleted: if (win.wantsShow) showAnim.restart()
 
         NumberAnimation {
             id: showAnim

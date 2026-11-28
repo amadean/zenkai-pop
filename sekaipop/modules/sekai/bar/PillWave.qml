@@ -11,10 +11,12 @@ Canvas {
     property real maxVisualizerValue: 1000
     property int smoothing: 2
     property bool live: true
+    property bool reducedEffects: false
     property color color: "#000000"
     property real fillAlpha: 0.15
 
     property bool paintPending: false
+    property var _smoothBuf: []
 
     onPointsChanged: {
         // cava can send frames much faster than needed to redraw and re-blur this canvas:
@@ -52,34 +54,40 @@ Canvas {
         const n = pts ? pts.length : 0;
         if (n < 2) return;
 
-        const win = root.smoothing;
-        const smooth = [];
-        for (let i = 0; i < n; ++i) {
-            let sum = 0, count = 0;
-            for (let j = -win; j <= win; ++j) {
-                const idx = Math.max(0, Math.min(n - 1, i + j));
-                sum += pts[idx];
-                count++;
-            }
-            smooth.push(sum / count);
-        }
-        if (!root.live) smooth.fill(0);
-
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let i = 0; i < n; ++i) {
-            const x = i * w / (n - 1);
-            const y = h - (smooth[i] / maxVal) * h;
-            ctx.lineTo(x, y);
+        if (!root.live) {
+            ctx.lineTo(w, h);
+        } else {
+            const win = root.smoothing;
+            let smooth = root._smoothBuf;
+            if (smooth.length !== n) {
+                smooth = new Array(n);
+                root._smoothBuf = smooth;
+            }
+            for (let i = 0; i < n; ++i) {
+                let sum = 0, count = 0;
+                for (let j = -win; j <= win; ++j) {
+                    const idx = Math.max(0, Math.min(n - 1, i + j));
+                    sum += pts[idx];
+                    count++;
+                }
+                smooth[i] = sum / count;
+            }
+            for (let i = 0; i < n; ++i) {
+                const x = i * w / (n - 1);
+                const y = h - (smooth[i] / maxVal) * h;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
         }
-        ctx.lineTo(w, h);
         ctx.closePath();
 
         ctx.fillStyle = Qt.rgba(root.color.r, root.color.g, root.color.b, root.fillAlpha);
         ctx.fill();
     }
 
-    layer.enabled: true
+    layer.enabled: root.live && !root.reducedEffects
     layer.effect: MultiEffect {
         source: root
         saturation: 0.2

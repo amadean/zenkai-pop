@@ -72,7 +72,7 @@ PanelWindow {
     }
 
     // Which tab the shelf shows: "widgets", "bar", "dock", "views", "theme" or "presets".
-    property string tab: "widgets"
+    property string tab: EditMode.requestedTab
 
     // The tabs made of little pick keys (DOCK, VIEWS): a click changes it, and it applies at once.
     readonly property bool pickTab: win.tab === "dock" || win.tab === "views"
@@ -80,6 +80,11 @@ PanelWindow {
     // EditMode asks for a tab when it opens (or while it is open), and wants
     // to know which one is showing (Ctrl+Shift+T closes it from the THEME tab).
     onTabChanged: EditMode.currentTab = win.tab
+    Component.onCompleted: {
+        EditMode.currentTab = win.tab
+        if (EditMode.active)
+            win.seedFocus()
+    }
 
     function seedFocus() {
         if (!EditMode.active)

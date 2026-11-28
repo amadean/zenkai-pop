@@ -251,7 +251,8 @@ Item {
         height: face.height - 2 * face.screenInset
         z: -10
 
-        layer.enabled: true
+        // Only keep the 2x supersampled backdrop FBO allocated while Settings is active.
+        layer.enabled: face.active
         layer.smooth: true
         // At the density the face itself is drawn at (twice the screen's, like
         // screenMask below). Left at its default the backdrop is one texel per
@@ -277,7 +278,8 @@ Item {
         width: screenArea.width
         height: screenArea.height
         visible: false
-        layer.enabled: true
+        // Only keep the 2x supersampled backdrop FBO allocated while Settings is active.
+        layer.enabled: face.active
         layer.smooth: true
         layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * 2),
                                    Math.ceil(height * face.renderScale * 2))

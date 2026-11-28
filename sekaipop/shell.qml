@@ -397,7 +397,28 @@ ShellRoot {
     // the bar's workspace badges as keys, typing through wtype. Opened by the
     // bar's Keyboard key, the Quick Panel's Keyboard tile, or
     //   qs -c sekaipop ipc call keyboard toggle | show | hide
-    OnScreenKeyboard {}
+    // Built lazily when opened and kept alive briefly for the hide slide-out.
+    property bool keyboardKeeping: false
+    Connections {
+        target: KeyboardService
+        function onOpenChanged() {
+            if (KeyboardService.open) {
+                keyboardHold.stop()
+                shellRoot.keyboardKeeping = true
+            } else {
+                keyboardHold.restart()
+            }
+        }
+    }
+    Timer {
+        id: keyboardHold
+        interval: 240
+        onTriggered: shellRoot.keyboardKeeping = false
+    }
+    LazyLoader {
+        active: KeyboardService.open || shellRoot.keyboardKeeping
+        OnScreenKeyboard {}
+    }
 
     // The keybind cheatsheet (CheatSheet.qml): every Hyprland bind as paper
     // notes pinned to a cork board, read from `hyprctl -j binds` each time
@@ -1346,10 +1367,21 @@ ShellRoot {
     // adding an entry to EditMode.widgetList (and its widgetOn / addWidget /
     // removeWidget).
     //   qs -c sekaipop ipc call desktopedit toggle   (or: open / close)
-    DesktopMenu {}
-    EditTray {}
+    // Lazy-loaded so their layer windows, shelf tabs and preview trees are not
+    // built until the user opens the context menu or Edit Desktop.
+    LazyLoader {
+        active: EditMode.menuOpen
+        DesktopMenu {}
+    }
+    LazyLoader {
+        active: EditMode.screenName !== ""
+        EditTray {}
+    }
     // A widget pulled up off the shelf follows the pointer in a window of its own.
-    EditDragGhost {}
+    LazyLoader {
+        active: EditMode.dragId !== ""
+        EditDragGhost {}
+    }
 
     // Game Mode takes the widgets away, so Edit Desktop (which is about them)
     // cannot stay open: it is closed as Game Mode comes on, and EditMode.open

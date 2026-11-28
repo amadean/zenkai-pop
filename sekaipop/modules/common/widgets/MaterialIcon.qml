@@ -46,8 +46,9 @@ Text {
     readonly property var solarFiles: IconMap.candidates(root.name, root.filled, mt.iconStyle)
 
     // Which of solarFiles is being tried; one past the last = none exists.
-    property int attempt: 0
-    onSolarFilesChanged: root.attempt = 0
+    // Seeded from IconMap's in-memory cache so repeated icons skip failed disk probes.
+    property int attempt: IconMap.cachedAttempt(root.name, root.filled, mt.iconStyle)
+    onSolarFilesChanged: root.attempt = IconMap.cachedAttempt(root.name, root.filled, mt.iconStyle)
 
     width: drawSize
     height: drawSize
@@ -85,8 +86,16 @@ Text {
         source: root.name === "" || root.attempt >= root.solarFiles.length ? ""
             : "file://" + Directories.asset(root.solarFiles[root.attempt])
         onStatusChanged: {
-            if (status === Image.Error && root.attempt < root.solarFiles.length)
-                Qt.callLater(() => root.attempt++)
+            if (status === Image.Ready) {
+                IconMap.rememberAttempt(root.name, root.filled, mt.iconStyle, root.attempt)
+            } else if (status === Image.Error && root.attempt < root.solarFiles.length) {
+                const nextAttempt = root.attempt + 1
+                IconMap.rememberAttempt(root.name, root.filled, mt.iconStyle, nextAttempt)
+                Qt.callLater(() => {
+                    if (root.attempt < nextAttempt)
+                        root.attempt = nextAttempt
+                })
+            }
         }
     }
 }

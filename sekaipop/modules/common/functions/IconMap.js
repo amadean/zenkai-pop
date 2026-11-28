@@ -384,7 +384,21 @@ const map = {
     print: "printer"
 }
 
+const _candCache = Object.create(null)
+const _attemptCache = Object.create(null)
+
+function _cacheKey(name, filled, style) {
+    return name + "|" + (filled ? "1" : "0") + "|" + style
+}
+
 function candidates(name, filled, style) {
+    if (!name)
+        return []
+    const key = _cacheKey(name, filled, style)
+    const cached = _candCache[key]
+    if (cached !== undefined)
+        return cached
+
     let entry = map[name]
     if (entry === undefined)
         entry = String(name).replace(/_/g, "-")
@@ -402,5 +416,19 @@ function candidates(name, filled, style) {
         if (out.indexOf(p) < 0)
             out.push(p)
     }
+    _candCache[key] = out
     return out
+}
+
+function cachedAttempt(name, filled, style) {
+    if (!name)
+        return 0
+    const v = _attemptCache[_cacheKey(name, filled, style)]
+    return v !== undefined ? v : 0
+}
+
+function rememberAttempt(name, filled, style, attempt) {
+    if (!name)
+        return
+    _attemptCache[_cacheKey(name, filled, style)] = attempt
 }

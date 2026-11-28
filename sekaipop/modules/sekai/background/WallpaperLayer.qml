@@ -536,12 +536,13 @@ onWallpaperEnabledChanged: {
             id: pic
             width: stage.width * win.parallaxZoom
             height: stage.height * win.parallaxZoom
-            x: -(width - stage.width) * win.parallaxFraction
             y: -(height - stage.height) / 2
-
-            Behavior on x {
-                enabled: win.parallaxOn
-                NumberAnimation { duration: 480; easing.type: Easing.OutCubic }
+            transform: Translate {
+                x: -(pic.width - stage.width) * win.parallaxFraction
+                Behavior on x {
+                    enabled: win.parallaxOn
+                    NumberAnimation { duration: 480; easing.type: Easing.OutCubic }
+                }
             }
 
             // The last frame of the video, saved by mpvpaper when Edit Desktop opened. It shrinks

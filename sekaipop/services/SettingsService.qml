@@ -389,6 +389,7 @@ Singleton {
 
     // ===== persistence =====
     readonly property string script: Directories.script("state/settings-state.sh")
+    readonly property string settingsPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/sekaipop/settings.json"
 
     function restore(text) {
         try {
@@ -405,8 +406,25 @@ Singleton {
         }
     }
 
+    // Fast in-process load via FileView; falls back to settings-state.sh only when
+    // settings.json isn't present yet (handles legacy state-dir migration).
+    FileView {
+        id: settingsFile
+        path: root.settingsPath
+        onLoaded: {
+            const txt = settingsFile.text()
+            if (!root.touched && txt.trim() !== "")
+                root.restore(txt)
+            root.loaded = true
+        }
+        onLoadFailed: {
+            fallbackLoader.running = true
+        }
+    }
+
     Process {
-        running: true
+        id: fallbackLoader
+        running: false
         command: ["sh", root.script, "load"]
         stdout: StdioCollector {
             onStreamFinished: {
