@@ -294,6 +294,40 @@ SettingsPage {
             checked: SettingsService.flag("bar.scrollHints")
             onToggled: SettingsService.toggle("bar.scrollHints")
         }
+
+        SettingToggle {
+            icon: "repeat"
+            label: "Wrap workspace scroll"
+            detail: "Wheel scrolling wraps between first and last workspace"
+            checked: SettingsService.flag("bar.workspaceWrap")
+            onToggled: SettingsService.toggle("bar.workspaceWrap")
+        }
+
+        SettingStepper {
+            icon: "memory"
+            label: "CPU alert at"
+            from: 0
+            to: 100
+            step: 5
+            suffix: " %"
+            specialValue: 0
+            specialText: "Off"
+            value: SettingsService.get("bar.resourceWarnCpu")
+            onMoved: v => SettingsService.set("bar.resourceWarnCpu", v)
+        }
+
+        SettingStepper {
+            icon: "pie_chart"
+            label: "RAM alert at"
+            from: 0
+            to: 100
+            step: 5
+            suffix: " %"
+            specialValue: 0
+            specialText: "Off"
+            value: SettingsService.get("bar.resourceWarnMem")
+            onMoved: v => SettingsService.set("bar.resourceWarnMem", v)
+        }
     }
 
     SectionCard {

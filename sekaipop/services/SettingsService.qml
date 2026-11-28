@@ -70,6 +70,7 @@ Singleton {
         "util.wallpapers": true,
         // ===== General =====
         "time.use24h": false,
+        "bar.clockSeconds": false,      // show seconds in the bar clock (switches SystemClock to Seconds precision)
         "weather.fahrenheit": false,
         // How a new notification announces itself: phone (the Quick Panel's phone rises and buzzes; the default) | popups (a stack of cards in the corner).
         "notify.style": "phone",
@@ -152,6 +153,9 @@ Singleton {
         "region.recIndicator": "all",   // the red REC pill while the screen is recorded: all (any recorder) | own (the shell's own) | off
         // ===== Bar and tray =====
         "bar.workspaceCount": 5,        // how many workspace badges the bar shows, 1-10
+        "bar.workspaceWrap": false,     // wrap wheel scrolling between first and last workspace
+        "bar.resourceWarnCpu": 85,      // CPU % threshold for warning highlight on the bar pill (0 = off)
+        "bar.resourceWarnMem": 85,      // RAM % threshold for warning highlight on the bar pill (0 = off)
         "bar.scrollHints": true,        // a small marker on modules that react to the scroll wheel
         "tray.scroll": true,            // the wheel over a tray icon is sent to the app
         // ===== Weather =====
@@ -397,6 +401,61 @@ Singleton {
         saver.save("{}")
     }
 
+    property string backupNote: ""
+
+    function exportJson() {
+        return JSON.stringify(root.values, null, 2)
+    }
+
+    function importJson(text) {
+        try {
+            const j = JSON.parse(text)
+            if (!j || typeof j !== "object" || Array.isArray(j))
+                return false
+            const next = {}
+            for (const k in j) {
+                if (k in root.defaults && typeof j[k] === typeof root.defaults[k] && j[k] !== root.defaults[k])
+                    next[k] = j[k]
+            }
+            root.touched = true
+            root.values = next
+            saver.save(JSON.stringify(next))
+            root.backupNote = "Restored " + Object.keys(next).length + " custom settings"
+            return true
+        } catch (e) {
+            root.backupNote = "Invalid settings JSON"
+            return false
+        }
+    }
+
+    function copyBackup() {
+        const json = root.exportJson()
+        Quickshell.execDetached(["wl-copy", json])
+        root.backupNote = "Copied " + Object.keys(root.values).length + " overrides to clipboard"
+    }
+
+    function restoreBackup() {
+        if (!pasteProc.running)
+            pasteProc.running = true
+    }
+
+    Process {
+        id: pasteProc
+        command: ["wl-paste", "-n"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() === "")
+                    root.backupNote = "Clipboard is empty"
+                else
+                    root.importJson(text)
+            }
+        }
+        onExited: code => {
+            if (code !== 0)
+                root.backupNote = "Clipboard has no text (needs wl-paste)"
+        }
+    }
+
     // ===== persistence =====
     readonly property string script: Directories.script("state/settings-state.sh")
     readonly property string settingsPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/sekaipop/settings.json"
@@ -493,6 +552,14 @@ Singleton {
 
         function reset(): void {
             root.reset()
+        }
+
+        function exportJson(): string {
+            return root.exportJson()
+        }
+
+        function importJson(json: string): bool {
+            return root.importJson(json)
         }
     }
 }

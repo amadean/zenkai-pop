@@ -24,6 +24,14 @@ SettingsPage {
             }
         }
 
+        SettingToggle {
+            icon: "timer"
+            label: "Show seconds in bar"
+            detail: SettingsService.flag("bar.clockSeconds") ? "HH:MM:SS (1 s updates)" : "HH:MM (1 min updates)"
+            checked: SettingsService.flag("bar.clockSeconds")
+            onToggled: SettingsService.toggle("bar.clockSeconds")
+        }
+
         SettingChoice {
             label: "Temperature units"
             current: SettingsService.flag("weather.fahrenheit") ? "fahrenheit" : "celsius"
@@ -507,6 +515,20 @@ SettingsPage {
             detail: SettingsService.changedCount === 0 ? "Nothing changed"
                 : SettingsService.changedCount + (SettingsService.changedCount === 1 ? " change" : " changes")
             onActivated: SettingsService.reset()
+        }
+
+        SettingAction {
+            icon: "content_copy"
+            label: "Copy settings backup"
+            detail: SettingsService.backupNote !== "" ? SettingsService.backupNote : "Copies settings.json overrides to clipboard"
+            onActivated: SettingsService.copyBackup()
+        }
+
+        SettingAction {
+            icon: "download"
+            label: "Restore from clipboard"
+            detail: "Applies valid settings JSON from clipboard"
+            onActivated: SettingsService.restoreBackup()
         }
     }
 

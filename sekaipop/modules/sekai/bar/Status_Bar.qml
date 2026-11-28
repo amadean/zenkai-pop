@@ -90,6 +90,9 @@ Item {
     // How many workspace badges there are, 1-10 (fed by Bar.qml from the
     // `bar.workspaceCount` option).
     property int workspaceCount: 5
+    property bool workspaceWrap: false
+    property int cpuWarnThreshold: 85
+    property int memWarnThreshold: 85
 
     // What a zone's modules take on a standing bar, the workspace badges left out,
     // with the gap between each and the badges. It goes by which modules are
@@ -670,6 +673,7 @@ Item {
             vertical: status_Bar.vertical
             active: status_Bar.activeWorkspace
             count: status_Bar.workspaceCount
+            wrapScroll: status_Bar.workspaceWrap
             maxLength: status_Bar.badgesRoom
             onRequested: workspace => status_Bar.workspaceRequested(workspace)
             occupied: status_Bar.occupiedWorkspaces
@@ -960,6 +964,8 @@ Item {
             transform: Translate { y: status_Bar.liftY }
             cpuPercent: status_Bar.cpuPercent
             memPercent: status_Bar.memPercent
+            cpuWarnThreshold: status_Bar.cpuWarnThreshold
+            memWarnThreshold: status_Bar.memWarnThreshold
             barPosition: status_Bar.barPosition
             onClicked: status_Bar.resourcesClicked()
         }

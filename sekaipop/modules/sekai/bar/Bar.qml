@@ -306,7 +306,7 @@ PanelWindow {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: SettingsService.flag("bar.clockSeconds") ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     // Whether the tray dropdown is open. The button flips it; the popup
@@ -874,12 +874,13 @@ PanelWindow {
 
     // "09:05 PM", same shape as the Figma "00:00 AM" (12-hour, zero-padded)
     function formatClock(d) {
+        const sec = SettingsService.flag("bar.clockSeconds") ? (":" + pad(d.getSeconds())) : ""
         // 24-hour time (Settings -> General): "21:05".
         if (SettingsService.flag("time.use24h"))
-            return pad(d.getHours()) + ":" + pad(d.getMinutes())
-            const h = d.getHours()
-            const h12 = h % 12 === 0 ? 12 : h % 12
-            return pad(h12) + ":" + pad(d.getMinutes()) + " " + (h < 12 ? "AM" : "PM")
+            return pad(d.getHours()) + ":" + pad(d.getMinutes()) + sec
+        const h = d.getHours()
+        const h12 = h % 12 === 0 ? 12 : h % 12
+        return pad(h12) + ":" + pad(d.getMinutes()) + sec + " " + (h < 12 ? "AM" : "PM")
     }
 
     // "Mon, Sep 28" for the date pill.
@@ -996,6 +997,7 @@ PanelWindow {
                 activeWorkspace: win.activeWorkspace
                 occupiedWorkspaces: win.occupiedWorkspaces
                 workspaceCount: Math.max(1, Math.min(10, Math.round(Number(SettingsService.get("bar.workspaceCount")) || 5)))
+                workspaceWrap: SettingsService.flag("bar.workspaceWrap")
                 gameMode: win.gameMode
                 modules: BarLayoutService.modulesFor(win.screen ? win.screen.name : "")
                 clockText: win.formatClock(clock.date)
@@ -1024,6 +1026,8 @@ PanelWindow {
 
                 cpuPercent: resourceSource.cpuPercent
                 memPercent: resourceSource.memPercent
+                cpuWarnThreshold: Math.round(Number(SettingsService.get("bar.resourceWarnCpu")) || 0)
+                memWarnThreshold: Math.round(Number(SettingsService.get("bar.resourceWarnMem")) || 0)
                 onResourcesClicked: win.toggleResourcePopup()
 
                 // "--" until the first fetch lands (or if curl/the network

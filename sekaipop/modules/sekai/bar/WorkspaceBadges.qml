@@ -38,6 +38,7 @@ Item {
 
     property int active: 1      // 1-based number of the active workspace
     property int count: 5
+    property bool wrapScroll: false
 
     // Workspace ids that currently have windows (fed in by the bar).
     property var occupied: []
@@ -438,6 +439,9 @@ Item {
                     let next = -1
                     if (i >= 0 && i + dir >= 0 && i + dir < root.total) {
                         next = root.ids[i + dir]
+                    } else if (root.wrapScroll && root.total > 0) {
+                        const base = i >= 0 ? i : 0
+                        next = root.ids[(base + dir + root.total) % root.total]
                     } else if (dir > 0 && (root.active <= root.count || root.occupied.indexOf(root.active) >= 0)) {
                         // Past the last badge: open the next workspace, but only from a
                         // real one, so scrolling can't pile up empty workspaces.

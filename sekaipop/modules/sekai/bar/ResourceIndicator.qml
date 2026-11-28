@@ -18,6 +18,8 @@ Item {
 
     property real cpuPercent: 0
     property real memPercent: 0
+    property int cpuWarnThreshold: 85
+    property int memWarnThreshold: 85
     property string memUsedLabel: "--"
     property string memTotalLabel: "--"
 
@@ -35,8 +37,8 @@ Item {
 
     // True once either figure is running hot enough to flag — used to
     // tint the glyph instead of adding a third color nobody asked for.
-    readonly property bool cpuHot: cpuPercent >= 90
-    readonly property bool memHot: memPercent >= 90
+    readonly property bool cpuHot: root.cpuWarnThreshold > 0 && cpuPercent >= root.cpuWarnThreshold
+    readonly property bool memHot: root.memWarnThreshold > 0 && memPercent >= root.memWarnThreshold
 
     // CPU is the chip, RAM the pie that fills with it (LoadGlyphs.js, issue #168).
     readonly property string cpuGlyphName: LG.cpu()
@@ -51,6 +53,7 @@ Item {
         cornerRadius: mt.radiusBadge
         fillColor: mt.chipFill
         pressed: area.pressed
+        hovered: area.containsMouse
         ringWidth: 6   // the bar's pills all share the Utility pill's ring (it was 8 when lying flat)
         implicitWidth: root.vertical ? pill.barVWidth : row.implicitWidth + (pill.capsule ? 20 : 24)
         implicitHeight: root.vertical
@@ -76,7 +79,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.cpuPercent + "%"
-                    color: mt.chipInk
+                    color: root.cpuHot ? "#e0575b" : mt.chipInk
                     font.family: mt.fontFamily
                     font.pixelSize: mt.fontSizeInfo
                     font.weight: Font.ExtraBold
@@ -96,7 +99,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.memPercent + "%"
-                    color: mt.chipInk
+                    color: root.memHot ? "#e0575b" : mt.chipInk
                     font.family: mt.fontFamily
                     font.pixelSize: mt.fontSizeInfo
                     font.weight: Font.ExtraBold
@@ -121,7 +124,7 @@ Item {
                 }
                 Text {
                     text: root.cpuPercent + "%"
-                    color: mt.chipInk
+                    color: root.cpuHot ? "#e0575b" : mt.chipInk
                     font.family: mt.fontFamily
                     font.pixelSize: mt.fontSizeInfo
                     font.weight: Font.ExtraBold
@@ -139,7 +142,7 @@ Item {
                 }
                 Text {
                     text: root.memPercent + "%"
-                    color: mt.chipInk
+                    color: root.memHot ? "#e0575b" : mt.chipInk
                     font.family: mt.fontFamily
                     font.pixelSize: mt.fontSizeInfo
                     font.weight: Font.ExtraBold
