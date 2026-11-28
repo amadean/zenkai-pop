@@ -39,12 +39,63 @@ function left(position, length) {
     return "-" + fmt(Math.max(0, length - (Number(position) || 0)));
 }
 
+// Normalize player cover art URLs (fixes Spotify open.spotify.com/image/ HTML links,
+// spotify:image: URIs, protocol upgrades, and plain local filesystem paths).
+function normalizeArtUrl(raw) {
+    var s = String(raw === undefined || raw === null ? "" : raw).trim();
+    if (s === "")
+        return "";
+    if (/^https?:\/\/open\.spotify\.com\/image\/([A-Za-z0-9]+)/i.test(s))
+        return "https://i.scdn.co/image/" + s.replace(/^https?:\/\/open\.spotify\.com\/image\//i, "");
+    if (/^spotify:image:([A-Za-z0-9]+)$/i.test(s))
+        return "https://i.scdn.co/image/" + s.slice("spotify:image:".length);
+    if (/^http:\/\/i\.scdn\.co\//i.test(s))
+        return "https://" + s.slice(7);
+    if (s.charAt(0) === "/")
+        return "file://" + s;
+    return s;
+}
+
+// Normalize a Spotify track link (spotify:track:<id> or https://open.spotify.com/track/<id>)
+// so oEmbed can resolve cover art if the player omitted mpris:artUrl.
+function spotifyTrackUrl(url) {
+    if (typeof url !== "string")
+        return "";
+    var s = url.trim();
+    var m = s.match(/^spotify:track:([A-Za-z0-9]+)$/i);
+    if (m)
+        return "https://open.spotify.com/track/" + m[1];
+    m = s.match(/^https?:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)/i);
+    if (m)
+        return "https://open.spotify.com/track/" + m[1];
+    return "";
+}
+
 // A YouTube watch / short / youtu.be link -> its 16:9 thumbnail, else "".
 function youtubeThumb(url) {
     if (typeof url !== "string")
         return "";
     var m = url.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
     return m ? "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg" : "";
+}
+
+// Build an atomic curl shell command array (PID-scoped temp file) for caching
+// remote cover art URLs (or Spotify oEmbed thumbnails when artUrl is empty).
+function coverFetchArgs(filePath, artUrl, spotifyTrack) {
+    if (!filePath || (!artUrl && !spotifyTrack))
+        return [];
+    if (artUrl) {
+        return [
+            "sh", "-c",
+            "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$2\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } || { rm -f \"$tmp\" \"$1\"; exit 1; }",
+            "cover-fetch", filePath, artUrl
+        ];
+    }
+    return [
+        "sh", "-c",
+        "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { thumb=$(curl -fsSL -A 'Mozilla/5.0' --max-time 10 \"https://open.spotify.com/oembed?url=$2\" | sed -n 's/.*\"thumbnail_url\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | sed 's|\\\\/|/|g' | head -n 1); [ -n \"$thumb\" ] && curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$thumb\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } || { rm -f \"$tmp\" \"$1\"; exit 1; }",
+        "cover-fetch", filePath, spotifyTrack
+    ];
 }
 
 // A player's name for a badge: no "Mozilla " prefix, dashes and underscores as

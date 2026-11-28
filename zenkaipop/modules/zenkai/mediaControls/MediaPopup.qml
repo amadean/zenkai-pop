@@ -64,8 +64,11 @@ ZenkaiPopup {
     // ===== the players =====
     readonly property var players: {
         const featured = root.source ? root.source.player : null
+        const wps = WallpaperService.activeWallpaperPaths
+        const dir = WallpaperService.directory
         const live = Mpris.players.values.filter(pl =>
-            pl.playbackState === MprisPlaybackState.Playing || (pl.trackTitle ?? "") !== "")
+            !Owner.isWallpaperPlayer(pl, wps, dir)
+            && (pl.playbackState === MprisPlaybackState.Playing || (pl.trackTitle ?? "") !== ""))
         // One card per app: Zen, Chromium and mpv can report several players.
         const list = Owner.onePerApp(live, Hyprland.toplevels.values, featured, MprisPlaybackState.Playing)
         return list.slice().sort((a, b) => (b === featured ? 1 : 0) - (a === featured ? 1 : 0))
@@ -133,15 +136,25 @@ ZenkaiPopup {
     readonly property string appName: root.labelFor(root.hasPlayer ? root.p : null)
     readonly property color appColor: root.toneFor(root.appName)
 
-    // Cover art: the player's own, else a YouTube tab's thumbnail.
+    // Cover art: the player's own (normalized for Spotify), else a YouTube tab's thumbnail.
+    readonly property string trackUrl: {
+        if (!root.hasPlayer)
+            return ""
+        const md = root.p.metadata
+        const u = md ? md["xesam:url"] : undefined
+        return typeof u === "string" ? u : ""
+    }
     readonly property string art: {
         if (!root.hasPlayer)
             return ""
-        const direct = root.p.trackArtUrl ?? ""
+        const md = root.p.metadata
+        const raw = (root.p.trackArtUrl && root.p.trackArtUrl !== "")
+            ? root.p.trackArtUrl
+            : (md && typeof md["mpris:artUrl"] === "string" ? md["mpris:artUrl"] : "")
+        const direct = MM.normalizeArtUrl(raw)
         if (direct !== "")
             return direct
-        const md = root.p.metadata
-        return MM.youtubeThumb(md ? md["xesam:url"] : undefined)
+        return MM.youtubeThumb(root.trackUrl)
     }
 
     readonly property string trackKey: root.hasPlayer ? String(root.p.trackTitle ?? "") + "|" + String(root.p.trackArtist ?? "") : ""
@@ -248,6 +261,7 @@ ZenkaiPopup {
     VisualizerCover {
         id: cover
         artUrl: root.art
+        trackUrl: root.trackUrl
         enabled: root.hasTrack
     }
     readonly property var coverColors: cover.palette
@@ -427,12 +441,12 @@ ZenkaiPopup {
                     Image {
                         id: coverImage
                         anchors.fill: parent
-                        source: root.art
+                        source: cover.coverUrl !== "" ? cover.coverUrl : root.art
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         smooth: true
                         mipmap: true
-                        cache: false
+                        cache: source.toString().indexOf("/zenkaipop/cover-art/") !== -1
                         sourceSize: Qt.size(240, 240)
                         opacity: root.playing ? 1 : 0.9
                         Behavior on opacity {

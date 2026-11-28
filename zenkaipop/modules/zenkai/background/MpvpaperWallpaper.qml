@@ -43,7 +43,9 @@ Item {
     signal failed()
 
     // Extra mpv options; the defaults are the ones a wallpaper wants.
-    property string baseMpvOptions: "no-audio loop=inf panscan=1.0 terminal=no screenshot-format=jpg screenshot-jpeg-quality=95"
+    // load-scripts=no prevents /etc/mpv/scripts/mpris.so from exposing live wallpapers as music/media.
+    // hwdec-software-fallback=yes allows clean recovery on unsupported codecs/frames.
+    property string baseMpvOptions: "no-audio load-scripts=no loop=inf panscan=1.0 terminal=no screenshot-format=jpg screenshot-jpeg-quality=95 hwdec-software-fallback=yes"
     readonly property var hwdecState: WallpaperService.hwdecState
     readonly property string mpvOptions: HwdecMath.buildMpvOptions(root.baseMpvOptions, root.hwdecState)
 
@@ -51,8 +53,12 @@ Item {
     // selector changes can apply live via IPC or restart cleanly without restarting the shell.
     property string activeHwdec: ""
     property string activeVaapiDevice: ""
+    property string activeDriverEnv: ""
     property string activeEffective: ""
     property bool restarting: false
+    property int hwdecVerifyTries: 0
+    readonly property string envPrefix: (root.hwdecState.driverEnv && root.hwdecState.vaapiDevice)
+        ? ("LIBVA_DRIVER_NAME=" + root.hwdecState.driverEnv + " ") : ""
 
     // mpv's control socket (one per output)
     readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp")
@@ -140,8 +146,17 @@ Item {
                 root.finishCapture(r.error === "success")
             else if (r.request_id === 4) {
                 const cur = typeof r.data === "string" ? r.data : ""
-                if (root.activeEffective === "vaapi" && (r.error !== "success" || cur === "" || cur === "no")) {
-                    WallpaperService.reportHwdecFailure("mpv hwdec-current=" + (cur || "none"))
+                if (root.activeEffective === "vaapi") {
+                    if (cur !== "" && cur !== "no") {
+                        root.hwdecVerifyTries = 0
+                    } else {
+                        root.hwdecVerifyTries++
+                        if (root.hwdecVerifyTries < 4 && proc.running && sock.connected) {
+                            hwdecVerifyTimer.restart()
+                        } else if (r.error !== "success" || cur === "" || cur === "no") {
+                            WallpaperService.reportHwdecFailure("mpv hwdec-current=" + (cur || "none"))
+                        }
+                    }
                 }
             } else if (r.request_id === 5 && r.error === "success" && typeof r.data === "number" && r.data > 0.05) {
                 root.startAt = r.data
@@ -154,19 +169,21 @@ Item {
         const st = root.hwdecState
         if (!proc.running)
             return
-        if (st.hwdec === root.activeHwdec && st.vaapiDevice === root.activeVaapiDevice)
+        if (st.hwdec === root.activeHwdec && st.vaapiDevice === root.activeVaapiDevice
+                && (st.driverEnv || "") === root.activeDriverEnv)
             return
-        if (sock.connected && st.vaapiDevice === root.activeVaapiDevice) {
+        if (sock.connected && st.vaapiDevice === root.activeVaapiDevice
+                && (st.driverEnv || "") === root.activeDriverEnv) {
             root.activeHwdec = st.hwdec
             root.activeEffective = st.effective
+            root.hwdecVerifyTries = 0
             root.sendCommand(["set_property", "hwdec", st.hwdec], 11)
             sock.flush()
             if (st.effective === "vaapi")
                 hwdecVerifyTimer.restart()
             return
         }
-        // Device changed (e.g. adding/removing vaapi-device=/dev/dri/renderD128) or socket not ready:
-        // restart mpvpaper for this output cleanly without restarting the shell.
+        // Device or libva driver changed: restart mpvpaper cleanly without restarting the shell.
         if (sock.connected) {
             root.sendCommand(["get_property", "time-pos"], 5)
             root.sendCommand(["quit"], 12)
@@ -236,7 +253,7 @@ Item {
         id: proc
 
         running: root.wanted
-        command: ["sh", "-c", root.reapCmd + "; exec mpvpaper \"$@\"", "sh", "-o",
+        command: ["sh", "-c", root.reapCmd + "; " + root.envPrefix + "exec mpvpaper \"$@\"", "sh", "-o",
             root.mpvOptions + " input-ipc-server=" + root.socketPath + (root.paused ? " pause=yes" : "")
                 + (root.startAt > 0 ? " start=" + root.startAt.toFixed(3) : ""),
             root.screenName, root.path]
@@ -244,9 +261,11 @@ Item {
         onStarted: {
             root.startedAt = Date.now()
             root.connectTries = 0
+            root.hwdecVerifyTries = 0
             root.startAt = 0
             root.activeHwdec = root.hwdecState.hwdec
             root.activeVaapiDevice = root.hwdecState.vaapiDevice
+            root.activeDriverEnv = root.hwdecState.driverEnv || ""
             root.activeEffective = root.hwdecState.effective
             // mpvpaper maps its surface a little after it starts (and slower on
             // a big video): put the desktop widgets back on top once it is
@@ -260,15 +279,17 @@ Item {
             // Asked to stop (paused, path changed, item destroyed, hwdec restart): nothing to report.
             if (!root.wanted)
                 return
-            // Died almost at once while VA-API was active: fall back to software decoding first.
-            if (code !== 0 && Date.now() - root.startedAt < 3000) {
+            if (code !== 0) {
+                // Any failure while VA-API was active falls back cleanly to software decoding.
                 if (root.activeEffective === "vaapi" && !WallpaperService.hwdecRuntimeFailed) {
                     WallpaperService.reportHwdecFailure("mpvpaper exited with code " + code + " under VA-API")
                     return
                 }
-                console.warn("MpvpaperWallpaper: mpvpaper exited with code " + code
-                    + " right after starting (is it installed? `mpvpaper -d` lists outputs); using the built-in player")
-                root.failed()
+                if (Date.now() - root.startedAt < 3000) {
+                    console.warn("MpvpaperWallpaper: mpvpaper exited with code " + code
+                        + " right after starting (is it installed? `mpvpaper -d` lists outputs); using the built-in player")
+                    root.failed()
+                }
             }
         }
     }

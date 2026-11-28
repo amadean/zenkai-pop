@@ -8,6 +8,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.zenkai.editMode
 import qs.modules.zenkai.desktopWidgets
+import "../mediaControls/MediaOwner.js" as Owner
 
 // The desktop audio visualizer. It sits on the desktop, under your windows,
 // over the wallpaper, like the clock, and it is the same kind of card as the
@@ -287,8 +288,11 @@ PanelWindow {
     // ===== the audio =====
     readonly property bool anyPlaying: {
         const list = Mpris.players.values
+        const wps = WallpaperService.activeWallpaperPaths
+        const dir = WallpaperService.directory
         for (let i = 0; i < list.length; i++) {
-            if (list[i].playbackState === MprisPlaybackState.Playing)
+            const p = list[i]
+            if (p.playbackState === MprisPlaybackState.Playing && !Owner.isWallpaperPlayer(p, wps, dir))
                 return true
         }
         return false

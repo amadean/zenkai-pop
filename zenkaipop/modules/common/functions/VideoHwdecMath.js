@@ -157,6 +157,15 @@ function parseProbeLines(text) {
     return selectProbeResult(parseRenderNodes(nodes.join("\n")), results, hasVainfo)
 }
 
+function intelDriverEnv(driver) {
+    const d = String(driver || "")
+    if (/\biHD\b/i.test(d))
+        return "iHD"
+    if (/\bi965\b/i.test(d))
+        return "i965"
+    return ""
+}
+
 function resolveHwdec(mode, probe, runtimeFailed) {
     const m = normalizeMode(mode)
     const p = probe || {}
@@ -165,6 +174,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
             mode: "software",
             hwdec: "no",
             vaapiDevice: "",
+            driverEnv: "",
             effective: "software",
             fallback: false,
             message: "Software (CPU) decoding active"
@@ -177,6 +187,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
                 mode: "vaapi",
                 hwdec: "no",
                 vaapiDevice: "",
+                driverEnv: "",
                 effective: "software",
                 fallback: true,
                 message: "Intel VA-API failed during playback — fell back to Software (CPU)"
@@ -185,8 +196,9 @@ function resolveHwdec(mode, probe, runtimeFailed) {
         if (!p.probed) {
             return {
                 mode: "vaapi",
-                hwdec: "vaapi",
+                hwdec: "vaapi,vaapi-copy",
                 vaapiDevice: "",
+                driverEnv: "",
                 effective: "vaapi",
                 fallback: false,
                 message: "Checking /dev/dri/renderD* and vainfo..."
@@ -198,6 +210,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
                 mode: "vaapi",
                 hwdec: "no",
                 vaapiDevice: "",
+                driverEnv: "",
                 effective: "software",
                 fallback: true,
                 message: "Intel VA-API unavailable (" + why + ") — fell back to Software (CPU)"
@@ -205,8 +218,9 @@ function resolveHwdec(mode, probe, runtimeFailed) {
         }
         return {
             mode: "vaapi",
-            hwdec: "vaapi",
+            hwdec: "vaapi,vaapi-copy",
             vaapiDevice: p.device,
+            driverEnv: intelDriverEnv(p.driver),
             effective: "vaapi",
             fallback: false,
             message: "Intel VA-API active on " + p.device + (p.driver ? " (" + p.driver + ")" : "")
@@ -219,6 +233,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
             mode: "auto",
             hwdec: "no",
             vaapiDevice: "",
+            driverEnv: "",
             effective: "software",
             fallback: true,
             message: "Hardware decoding failed — fell back to Software (CPU)"
@@ -227,8 +242,9 @@ function resolveHwdec(mode, probe, runtimeFailed) {
     if (p.probed && p.intelAvailable) {
         return {
             mode: "auto",
-            hwdec: "vaapi-safe",
+            hwdec: "vaapi-safe,vaapi-copy",
             vaapiDevice: p.device,
+            driverEnv: intelDriverEnv(p.driver),
             effective: "vaapi",
             fallback: false,
             message: "Auto: Intel VA-API on " + p.device + (p.driver ? " (" + p.driver + ")" : "")
@@ -239,6 +255,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
             mode: "auto",
             hwdec: "auto-safe",
             vaapiDevice: "",
+            driverEnv: "",
             effective: "auto",
             fallback: false,
             message: "Auto: hardware decode via " + (p.driver || p.device)
@@ -248,6 +265,7 @@ function resolveHwdec(mode, probe, runtimeFailed) {
         mode: "auto",
         hwdec: "auto-safe",
         vaapiDevice: "",
+        driverEnv: "",
         effective: "auto",
         fallback: false,
         message: p.probed ? "Auto: no VA-API decoder detected, using mpv auto-safe" : "Auto: checking hardware decode..."

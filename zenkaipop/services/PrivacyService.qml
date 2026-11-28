@@ -74,12 +74,12 @@ Singleton {
         return n.length > 0 && n === n.toLowerCase() ? n.charAt(0).toUpperCase() + n.slice(1) : n
     }
 
-    // Level meters and the like (pavucontrol, helvum...) listen to the mic
-    // without being "an app using the microphone".
+    // Level meters and the like (pavucontrol, helvum, zenkai-visualizer...) listen to audio
+    // without being a privacy-sensitive recorder.
     function isMeter(node) {
         return root.prop(node, "stream.monitor") === "true"
             || root.prop(node, "node.passive") === "true"
-            || /pavucontrol|peak detect|level|volume control|wireplumber|plasma-pa/i.test(
+            || /pavucontrol|peak detect|level|volume control|wireplumber|plasma-pa|zenkai-visualizer|\bcava\b|\bparec\b|\bpacat\b|\bpw-record\b/i.test(
                 root.appName(node) + " " + root.prop(node, "media.name"))
     }
 

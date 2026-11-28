@@ -71,3 +71,38 @@ function onePerApp(players, toplevels, featured, playingState) {
     }
     return out
 }
+
+// Live video wallpapers played through mpv/mpvpaper must never appear in the
+// media pill, music popup, or trigger visualizer listening when /etc/mpv/scripts/mpris.so
+// is installed on the host.
+function isWallpaperPlayer(p, wallpaperPaths, wallpaperFolder) {
+    if (!p)
+        return false
+    const idStr = (String(p.desktopEntry || "") + " " + String(p.identity || "") + " " + String(p.dbusName || "")).toLowerCase()
+    const isMpvLike = /\bmpv(paper)?\b/.test(idStr)
+    const md = p.metadata
+    const rawUrl = md && typeof md["xesam:url"] === "string" ? md["xesam:url"] : ""
+    let localPath = rawUrl.replace(/^file:\/\//i, "").split(/[?#]/)[0]
+    try { localPath = decodeURIComponent(localPath) } catch (e) {}
+
+    const folder = String(wallpaperFolder || "").replace(/\/+$/, "")
+    if (isMpvLike && folder !== "" && localPath !== "" && localPath.indexOf(folder + "/") === 0)
+        return true
+
+    const list = Array.isArray(wallpaperPaths) ? wallpaperPaths : []
+    const title = String(p.trackTitle || "").trim().toLowerCase()
+    for (let i = 0; i < list.length; i++) {
+        const wp = String(list[i] || "").trim()
+        if (wp === "")
+            continue
+        if (localPath !== "" && localPath === wp)
+            return true
+        if (isMpvLike && title !== "") {
+            const base = wp.split("/").pop().toLowerCase()
+            const stem = base.replace(/\.[^.]+$/, "")
+            if (title === base || (stem.length >= 3 && title === stem))
+                return true
+        }
+    }
+    return false
+}

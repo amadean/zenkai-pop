@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import qs.modules.common
+import "../modules/zenkai/mediaControls/MediaOwner.js" as Owner
 
 // The audio tap for the end4-style visualizers: the bar's media pill (dots / wave,
 // VisualizerService.pillStyle) and the desktop visualizer's end4 styles. Same as
@@ -35,8 +36,11 @@ Singleton {
 
     readonly property bool anyPlaying: {
         const list = Mpris.players.values
+        const wps = WallpaperService.activeWallpaperPaths
+        const dir = WallpaperService.directory
         for (let i = 0; i < list.length; i++) {
-            if (list[i].playbackState === MprisPlaybackState.Playing)
+            const p = list[i]
+            if (p.playbackState === MprisPlaybackState.Playing && !Owner.isWallpaperPlayer(p, wps, dir))
                 return true
         }
         return false

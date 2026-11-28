@@ -1,12 +1,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../mediaControls/MediaMath.js" as MM
 
-// The cover art of the current track, for the end4-style visualizers (the same
-// approach as end4-pC's VisualizerWidget.qml): the art is downloaded once into
-// ${XDG_CACHE_HOME:-~/.cache}/zenkaipop/cover-art/<md5 of the url> (a file:// art is used
-// as it is), and ColorQuantizer takes the most saturated colours from it, lifted so
-// they read on any wallpaper.
+// The cover art of the current track, for the end4-style visualizers and MediaPopup:
+// the art is downloaded once into ${XDG_CACHE_HOME:-~/.cache}/zenkaipop/cover-art/<md5>
+// (a file:// art is used as it is), and ColorQuantizer takes the most saturated colours from
+// it, lifted so they read on any wallpaper.
 //
 //   coverUrl   a local file url, "" until the cover is there (or when `enabled` is off)
 //   palette    [c1, c2, c3], or null when there is no cover / too few colours
@@ -15,16 +15,24 @@ Item {
     visible: false
 
     property string artUrl: ""
+    property string trackUrl: ""
     property bool enabled: false
 
+    readonly property string normalizedUrl: MM.normalizeArtUrl(root.artUrl)
+    readonly property string spotifyFallback: root.normalizedUrl === "" ? MM.spotifyTrackUrl(root.trackUrl) : ""
+    readonly property string cacheKey: root.normalizedUrl !== "" ? root.normalizedUrl : root.spotifyFallback
+
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/zenkaipop/cover-art"
-    readonly property string filePath: root.cacheDir + "/" + Qt.md5(root.artUrl)
+    readonly property string filePath: root.cacheKey !== "" ? (root.cacheDir + "/" + Qt.md5(root.cacheKey)) : ""
     property bool downloaded: false
+    property int fetchGen: 0
+    property int pendingGen: 0
+    property string pendingPath: ""
 
     readonly property string coverUrl: {
-        if (!root.enabled || root.artUrl.length === 0) return "";
-        if (root.artUrl.startsWith("file://")) return root.artUrl;
-        return root.downloaded ? Qt.resolvedUrl(root.filePath) : "";
+        if (!root.enabled || root.cacheKey.length === 0) return "";
+        if (root.normalizedUrl.startsWith("file://")) return root.normalizedUrl;
+        return root.downloaded && root.filePath !== "" ? Qt.resolvedUrl(root.filePath) : "";
     }
 
     readonly property var palette: {
@@ -39,18 +47,38 @@ Item {
     onEnabledChanged: root.fetch()
 
     function fetch() {
+        root.fetchGen++;
         root.downloaded = false;
-        if (!root.enabled || root.artUrl.length === 0 || root.artUrl.startsWith("file://")) return;
-        downloader.command = ["bash", "-c",
-            'mkdir -p "$(dirname "$1")"; [ -s "$1" ] || curl -fsSL --max-time 20 "$2" -o "$1" || rm -f "$1"; [ -s "$1" ]',
-            "_", root.filePath, root.artUrl];
-        downloader.running = true;
+        fetchDelay.stop();
+        if (downloader.running)
+            downloader.running = false;
+        if (!root.enabled || root.cacheKey.length === 0 || root.normalizedUrl.startsWith("file://")) return;
+        fetchDelay.restart();
+    }
+
+    Timer {
+        id: fetchDelay
+        interval: 20
+        onTriggered: {
+            if (!root.enabled || root.filePath === "")
+                return;
+            const args = MM.coverFetchArgs(root.filePath, root.normalizedUrl, root.spotifyFallback);
+            if (args.length === 0)
+                return;
+            root.pendingGen = root.fetchGen;
+            root.pendingPath = root.filePath;
+            downloader.command = args;
+            downloader.running = true;
+        }
     }
 
     Process {
         id: downloader
         // exit 0 = the file is there and not empty
-        onExited: code => root.downloaded = code === 0
+        onExited: code => {
+            if (code === 0 && root.pendingGen === root.fetchGen && root.pendingPath === root.filePath)
+                root.downloaded = true;
+        }
     }
 
     ColorQuantizer {

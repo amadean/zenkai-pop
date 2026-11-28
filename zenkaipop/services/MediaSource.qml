@@ -1,6 +1,9 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
+import "../modules/zenkai/mediaControls/MediaOwner.js" as Owner
+import "../modules/zenkai/mediaControls/MediaMath.js" as MM
 
 // The system side of the media pill (with Bar.qml, one of the only two
 // files that talk to the system). Anything that publishes itself over
@@ -42,29 +45,92 @@ Scope {
     }
     readonly property string artist: player?.trackArtist ?? ""
 
-    // Cover art from the player; when a browser doesn't hand one over
-    // but the tab is a YouTube video, fall back to that video's own
-    // thumbnail (mqdefault is 16:9 with no letterbox bars).
+    // Cover art from the player (normalized for Spotify open.spotify.com/image/ &
+    // spotify:image: URIs, YouTube xesam:url fallback, and Spotify oEmbed fallback);
+    // remote HTTP(S) covers are cached via curl into ~/.cache/zenkaipop/cover-art/
+    // so Qt Image loads Spotify thumbnails reliably without CDN/TLS flakiness.
+    readonly property string rawTrackUrl: {
+        if (player === null)
+            return ""
+        const md = player.metadata
+        const u = md ? md["xesam:url"] : undefined
+        return typeof u === "string" ? u : ""
+    }
+
+    readonly property string directArtUrl: {
+        if (player === null)
+            return ""
+        const md = player.metadata
+        const raw = (player.trackArtUrl && player.trackArtUrl !== "")
+            ? player.trackArtUrl
+            : (md && typeof md["mpris:artUrl"] === "string" ? md["mpris:artUrl"] : "")
+        const norm = MM.normalizeArtUrl(raw)
+        if (norm !== "")
+            return norm
+        return MM.youtubeThumb(root.rawTrackUrl)
+    }
+
+    readonly property string spotifyTrackFallback: root.directArtUrl === "" ? MM.spotifyTrackUrl(root.rawTrackUrl) : ""
+    readonly property string artCacheKey: root.directArtUrl !== "" ? root.directArtUrl : root.spotifyTrackFallback
+    readonly property string artCacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/zenkaipop/cover-art"
+    readonly property string artCacheFile: root.artCacheKey !== "" ? (root.artCacheDir + "/" + Qt.md5(root.artCacheKey)) : ""
+    property string cachedArtUrl: ""
+    property int artGen: 0
+    property int pendingArtGen: 0
+    property string pendingArtFile: ""
+
     readonly property string artUrl: {
         if (player === null)
             return ""
-        const direct = player.trackArtUrl ?? ""
-        return direct !== "" ? direct : youtubeThumbnail()
+        if (root.cachedArtUrl !== "")
+            return root.cachedArtUrl
+        return root.directArtUrl
     }
 
     onArtUrlChanged: console.log("[media] " + title + " | art: " + (artUrl !== "" ? artUrl : "(none)"))
+    onArtCacheKeyChanged: root.refreshCoverCache()
 
-    function youtubeThumbnail() {
-        const md = player.metadata
-        const url = md ? md["xesam:url"] : undefined
-        if (typeof url !== "string")
-            return ""
-        const m = url.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/)
-        return m ? "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg" : ""
+    function refreshCoverCache() {
+        root.artGen++
+        root.cachedArtUrl = ""
+        coverFetchDelay.stop()
+        if (coverDownloader.running)
+            coverDownloader.running = false
+        if (player === null || root.artCacheKey === "")
+            return
+        if (root.directArtUrl.startsWith("file://"))
+            return
+        coverFetchDelay.restart()
+    }
+
+    Timer {
+        id: coverFetchDelay
+        interval: 20
+        onTriggered: {
+            if (root.player === null || root.artCacheFile === "")
+                return
+            const args = MM.coverFetchArgs(root.artCacheFile, root.directArtUrl, root.spotifyTrackFallback)
+            if (args.length === 0)
+                return
+            root.pendingArtGen = root.artGen
+            root.pendingArtFile = root.artCacheFile
+            coverDownloader.command = args
+            coverDownloader.running = true
+        }
+    }
+
+    Process {
+        id: coverDownloader
+        onExited: code => {
+            if (code === 0 && root.pendingArtGen === root.artGen && root.pendingArtFile === root.artCacheFile)
+                root.cachedArtUrl = Qt.resolvedUrl(root.pendingArtFile)
+        }
     }
 
     function pickPlayer() {
-        const list = Mpris.players.values
+        const wps = WallpaperService.activeWallpaperPaths
+        const dir = WallpaperService.directory
+        const list = Mpris.players.values.filter(p => !Owner.isWallpaperPlayer(p, wps, dir))
 
         // Rule 1: the last player that actually started playing keeps
         // the widget for as long as it's still around, playing or
@@ -96,7 +162,7 @@ Scope {
         return playing !== null ? playing : paused
     }
 
-    // Remember whichever player last switched to Playing.
+    // Remember whichever player last switched to Playing (ignoring wallpaper players).
     Instantiator {
         model: Mpris.players
 
@@ -105,7 +171,8 @@ Scope {
             target: modelData
 
             function onPlaybackStateChanged() {
-                if (modelData.playbackState === MprisPlaybackState.Playing)
+                if (modelData.playbackState === MprisPlaybackState.Playing
+                        && !Owner.isWallpaperPlayer(modelData, WallpaperService.activeWallpaperPaths, WallpaperService.directory))
                     root.lastStarted = modelData
             }
         }

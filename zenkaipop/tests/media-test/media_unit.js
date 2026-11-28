@@ -3,7 +3,9 @@
 const fs = require("fs")
 const locate = require("../lib/locate.js")
 const src = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaMath.js"), "utf8").replace(".pragma library", "")
-const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo }")()
+const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo, normalizeArtUrl, spotifyTrackUrl, youtubeThumb, coverFetchArgs }")()
+const ownerSrc = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaOwner.js"), "utf8").replace(".pragma library", "")
+const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer }")()
 
 let fails = 0
 const eq = (a, b, m) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) { fails++; console.log("FAIL " + m + "\n   got  " + x + "\n   want " + y) } }
@@ -40,6 +42,26 @@ eq(M.current(ps, "b"), "b", "picked kept"); eq(M.current(ps, "gone"), "a", "a va
 eq(M.bannerWord(true, true), "NOW PLAYING", "playing"); eq(M.bannerWord(false, true), "PAUSED", "paused"); eq(M.bannerWord(false, false), "STANDBY", "nothing")
 ok(M.fullCombo(0.97) && !M.fullCombo(0.96), "full combo from 97%")
 eq(M.fmt(65), "1:05", "fmt"); eq(M.left(65, 200), "-2:15", "time left")
+
+// Spotify thumbnail normalization & caching
+eq(M.normalizeArtUrl("https://open.spotify.com/image/ab67616d0000b273123456"), "https://i.scdn.co/image/ab67616d0000b273123456", "open.spotify.com image rewrites to i.scdn.co")
+eq(M.normalizeArtUrl("spotify:image:ab67616d0000b273123456"), "https://i.scdn.co/image/ab67616d0000b273123456", "spotify:image URI rewrites to i.scdn.co")
+eq(M.normalizeArtUrl("http://i.scdn.co/image/abc"), "https://i.scdn.co/image/abc", "i.scdn.co upgrades to https")
+eq(M.normalizeArtUrl("/tmp/cover.png"), "file:///tmp/cover.png", "plain local path converts to file://")
+eq(M.spotifyTrackUrl("spotify:track:4uLU6hMCjMI75M1A2tKUQC"), "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", "spotify:track normalized for oEmbed")
+eq(M.youtubeThumb("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg", "youtube thumb preserved")
+const cfDirect = M.coverFetchArgs("/tmp/c/abc", "https://i.scdn.co/image/abc", "")
+const cfOembed = M.coverFetchArgs("/tmp/c/abc", "", "https://open.spotify.com/track/123")
+ok(cfDirect.length === 6 && cfDirect[0] === "sh" && cfDirect[5] === "https://i.scdn.co/image/abc", "coverFetchArgs returns curl command")
+ok(cfOembed.length === 6 && cfOembed[0] === "sh" && cfOembed[5] === "https://open.spotify.com/track/123", "coverFetchArgs supports Spotify oEmbed fallback")
+
+// Wallpaper MPRIS player isolation (columbina live wallpaper vs genuine mpv media)
+const wpList = ["/home/latios/Pictures/Wallpapers/columbina.mp4"]
+const wpFolder = "/home/latios/Pictures/Wallpapers"
+ok(Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv.instance99", identity: "mpv", trackTitle: "columbina.mp4", metadata: { "xesam:url": "file:///home/latios/Pictures/Wallpapers/columbina.mp4" } }, wpList, wpFolder), "filters wallpaper mpv by xesam:url")
+ok(Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv", identity: "mpv", trackTitle: "columbina", metadata: {} }, wpList, wpFolder), "filters active wallpaper mpv by stem title even without url")
+ok(!Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv.instance42", identity: "mpv", trackTitle: "anime-op.mkv", metadata: { "xesam:url": "file:///home/latios/Videos/anime-op.mkv" } }, wpList, wpFolder), "keeps user mpv media outside wallpaper paths")
+ok(!Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "columbina", metadata: { "xesam:url": "https://open.spotify.com/track/xyz" } }, wpList, wpFolder), "never blocks Spotify even on same word")
 
 if (fails) { console.log(fails + " failed"); process.exit(1) }
 console.log("media_unit: all passed")

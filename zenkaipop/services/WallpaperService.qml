@@ -523,6 +523,26 @@ Singleton {
         root.themeSeen = root.currentPath;
         if (root.currentPath !== "")
             root.transitionStarted(from, root.currentPath);
+        if (root.hwdecRuntimeFailed) {
+            root.hwdecRuntimeFailed = false;
+            root.hwdecRuntimeError = "";
+            root._lastFallbackNotice = "";
+        }
+    }
+
+    readonly property var activeWallpaperPaths: {
+        const list = [];
+        const push = p => {
+            if (p && list.indexOf(p) === -1)
+                list.push(p);
+        };
+        push(root.defaultPath);
+        for (const k in root.screenPaths)
+            push(root.screenPaths[k]);
+        push(root.lockDefaultPath);
+        for (const k in root.lockScreenPaths)
+            push(root.lockScreenPaths[k]);
+        return list;
     }
 
     // ===== video wallpapers =====
@@ -710,6 +730,12 @@ Singleton {
     function setWallpaper(path, screenName) {
         if (!path || path.length === 0)
             return;
+        // Switching to a new wallpaper retries hardware decoding cleanly in case the previous video hit an unsupported codec.
+        if (root.hwdecRuntimeFailed) {
+            root.hwdecRuntimeFailed = false;
+            root.hwdecRuntimeError = "";
+            root._lastFallbackNotice = "";
+        }
         const target = (root.perMonitor && screenName) ? screenName : "";
         // A video needs its first frame before anything can blend to it.
         if (root.isVideo(path) && !root.stills[path]) {

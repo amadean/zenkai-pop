@@ -203,8 +203,8 @@ Pill {
                         mipmap: true
                         sourceSize: Qt.size(Math.max(1, art.width) * 2, Math.max(1, art.height) * 2)
                         // Don't reuse a stale image when a player rewrites
-                        // the same cover file for the next track.
-                        cache: false
+                        // the same cover file for the next track (hashed cover-art cache files never collide).
+                        cache: source.toString().indexOf("/zenkaipop/cover-art/") !== -1
                         visible: status === Image.Ready && !root.capsule
 
                         onStatusChanged: {

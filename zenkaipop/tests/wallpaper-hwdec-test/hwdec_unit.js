@@ -80,19 +80,22 @@ assert.strictEqual(hybridProbe.device, "/dev/dri/renderD128")
 
 // 5. resolveHwdec: Auto, Intel VA-API, Software
 const rAuto = M.resolveHwdec("auto", hybridProbe, false)
-assert.strictEqual(rAuto.hwdec, "vaapi-safe")
+assert.strictEqual(rAuto.hwdec, "vaapi-safe,vaapi-copy")
 assert.strictEqual(rAuto.vaapiDevice, "/dev/dri/renderD128")
+assert.strictEqual(rAuto.driverEnv, "iHD")
 assert.strictEqual(rAuto.fallback, false)
 
 const rVaapi = M.resolveHwdec("vaapi", hybridProbe, false)
-assert.strictEqual(rVaapi.hwdec, "vaapi")
+assert.strictEqual(rVaapi.hwdec, "vaapi,vaapi-copy")
 assert.strictEqual(rVaapi.vaapiDevice, "/dev/dri/renderD128")
+assert.strictEqual(rVaapi.driverEnv, "iHD")
 assert.strictEqual(rVaapi.effective, "vaapi")
 assert.strictEqual(rVaapi.fallback, false)
 
 const rSw = M.resolveHwdec("software", hybridProbe, false)
 assert.strictEqual(rSw.hwdec, "no")
 assert.strictEqual(rSw.vaapiDevice, "")
+assert.strictEqual(rSw.driverEnv, "")
 assert.strictEqual(rSw.effective, "software")
 assert.strictEqual(rSw.fallback, false)
 
@@ -129,7 +132,7 @@ assert.match(fbRuntime.message, /fell back to Software/)
 // 7. buildMpvOptions strips old hwdec/vaapi-device and applies resolved options
 assert.strictEqual(
     M.buildMpvOptions("no-audio loop=inf hwdec=auto-safe vaapi-device=/dev/dri/renderD129", rVaapi),
-    "no-audio loop=inf hwdec=vaapi vaapi-device=/dev/dri/renderD128"
+    "no-audio loop=inf hwdec=vaapi,vaapi-copy vaapi-device=/dev/dri/renderD128"
 )
 assert.strictEqual(
     M.buildMpvOptions("no-audio loop=inf hwdec=vaapi vaapi-device=/dev/dri/renderD128", rSw),
@@ -153,5 +156,12 @@ const mpvSrc = fs.readFileSync(path.join(top, "modules", "zenkai", "background",
 assert.match(mpvSrc, /applyHwdecLive/)
 assert.match(mpvSrc, /hwdec-current/)
 assert.match(mpvSrc, /reportHwdecFailure/)
+assert.match(mpvSrc, /load-scripts=no/)
+assert.match(mpvSrc, /hwdec-software-fallback=yes/)
+assert.match(mpvSrc, /LIBVA_DRIVER_NAME=/)
+assert.match(mpvSrc, /hwdecVerifyTries/)
+
+const wpServiceSrc = fs.readFileSync(path.join(top, "services", "WallpaperService.qml"), "utf8")
+assert.match(wpServiceSrc, /onCurrentPathChanged[\s\S]{0,260}hwdecRuntimeFailed\s*=\s*false/)
 
 console.log("hwdec_unit: all checks passed")

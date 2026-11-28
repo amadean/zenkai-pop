@@ -29,7 +29,13 @@ const discordMic = node(120, { "media.class": "Stream/Input/Audio", "application
 const boost = node(36, { "media.class": "Stream/Input/Audio", "media.name": "HS80 Boosted Mic", "node.passive": true,
     "target.object": "alsa_input.usb-HS80.mono-fallback" })
 
-const root = { nodes: [headsetOut, headsetMic, vncAudio, unmarked, discordMic, boost] }
+// The visualizer audio tap (passive / stream.monitor or cava/parec/zenkai-visualizer): ignored.
+const vizTap = node(130, { "media.class": "Stream/Input/Audio", "application.name": "zenkai-visualizer",
+    "stream.capture.sink": true, "target.object": "alsa_output.usb-HS80.analog-stereo" })
+const cavaTap = node(131, { "media.class": "Stream/Input/Audio", "application.name": "cava",
+    "stream.capture.sink": true, "target.object": "alsa_output.usb-HS80.analog-stereo" })
+
+const root = { nodes: [headsetOut, headsetMic, vncAudio, unmarked, discordMic, boost, vizTap, cavaTap] }
 for (const n of ["prop", "mediaClass", "appName", "isMeter", "isDesktopCapture", "isMicStream", "isAudioCapture"])
     root[n] = new Function("root", "return (" + grab(n) + ")")(root)
 
@@ -38,6 +44,8 @@ assert.ok(root.isAudioCapture(unmarked) && !root.isMicStream(unmarked), "...also
 assert.ok(root.isMicStream(discordMic) && !root.isAudioCapture(discordMic), "a real microphone stays the microphone")
 assert.ok(!root.isMicStream(boost) && !root.isAudioCapture(boost), "a passive filter capture is neither")
 assert.ok(root.isMeter(boost) === true)
+assert.ok(root.isMeter(vizTap) && !root.isAudioCapture(vizTap), "visualizer analyzer tap does not trigger privacy pill")
+assert.ok(root.isMeter(cavaTap) && !root.isAudioCapture(cavaTap), "cava does not trigger privacy pill")
 
 // The wiring: a list of its own, not hidden by the mic's mute, through the bar to the badge.
 assert.ok(/readonly property var audioApps:/.test(src) && !/audioApps[\s\S]{0,400}micMuted/.test(src.slice(src.indexOf("readonly property var audioApps:"), src.indexOf("readonly property var audioApps:") + 400)),

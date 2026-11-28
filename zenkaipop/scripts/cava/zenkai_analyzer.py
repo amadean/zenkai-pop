@@ -368,9 +368,16 @@ def open_capture():
     attempts = []
     if shutil.which("parec"):
         attempts.append(["parec", "--device=@DEFAULT_MONITOR@", "--format=s16le",
-                         "--rate=%d" % SR, "--channels=1", "--latency-msec=20"])
+                         "--rate=%d" % SR, "--channels=1", "--latency-msec=20",
+                         "--property=application.name=zenkai-visualizer",
+                         "--property=node.passive=true",
+                         "--property=stream.monitor=true"])
     if shutil.which("pw-record"):
-        attempts.append(["pw-record", "-P", "stream.capture.sink=true", "--format", "s16",
+        attempts.append(["pw-record", "-P", "stream.capture.sink=true",
+                         "-P", "application.name=zenkai-visualizer",
+                         "-P", "node.passive=true",
+                         "-P", "stream.monitor=true",
+                         "--format", "s16",
                          "--rate", str(SR), "--channels", "1", "-"])
     if not attempts:
         raise RuntimeError("neither parec (pipewire-pulse / pulseaudio-utils) nor pw-record found")
