@@ -661,10 +661,10 @@ Item {
         height: face.height - 2 * face.screenInset
         z: -10
 
-        layer.enabled: true
+        layer.enabled: face.visible
         layer.smooth: true
-        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * 2),
-                                   Math.ceil(height * face.renderScale * 2))
+        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * SettingsService.fboOversample),
+                                   Math.ceil(height * face.renderScale * SettingsService.fboOversample))
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: screenMask
@@ -675,6 +675,7 @@ Item {
             y: -face.screenInset
             width: face.width
             height: face.height
+            animate: face.visible && !face.viewing
         }
     }
 
@@ -683,10 +684,10 @@ Item {
         width: screenArea.width
         height: screenArea.height
         visible: false
-        layer.enabled: true
+        layer.enabled: face.visible
         layer.smooth: true
-        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * 2),
-                                   Math.ceil(height * face.renderScale * 2))
+        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * SettingsService.fboOversample),
+                                   Math.ceil(height * face.renderScale * SettingsService.fboOversample))
 
         Rectangle {
             anchors.fill: parent
@@ -978,7 +979,7 @@ Item {
 
                     // an empty frame while Wallhaven loads: it breathes
                     SequentialAnimation on opacity {
-                        running: cell.wh !== null && cell.wh.placeholder === true
+                        running: cell.wh !== null && cell.wh.placeholder === true && face.visible && SettingsService.animationsEnabled
                         loops: Animation.Infinite
                         NumberAnimation { from: 1; to: 0.55; duration: 700; easing.type: Easing.InOutSine }
                         NumberAnimation { from: 0.55; to: 1; duration: 700; easing.type: Easing.InOutSine }
@@ -1189,8 +1190,9 @@ Item {
                 color: mt.pInk
                 transformOrigin: Item.Center
                 RotationAnimator on rotation {
-                    running: pageSpin.visible
+                    running: pageSpin.visible && face.visible && SettingsService.animationsEnabled
                     loops: Animation.Infinite
+                    onRunningChanged: if (!running) pageSpin.rotation = 0
                     from: 0
                     to: 360
                     duration: 800

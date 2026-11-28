@@ -257,8 +257,8 @@ Item {
         // At the density the face itself is drawn at (twice the screen's, like
         // screenMask below). Left at its default the backdrop is one texel per
         // design unit and gets blown up soft when it lands on the phone.
-        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * 2),
-                                   Math.ceil(height * face.renderScale * 2))
+        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * SettingsService.fboOversample),
+                                   Math.ceil(height * face.renderScale * SettingsService.fboOversample))
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: screenMask
@@ -282,8 +282,8 @@ Item {
         // Only keep the 2x supersampled backdrop FBO allocated while Settings is active.
         layer.enabled: face.active
         layer.smooth: true
-        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * 2),
-                                   Math.ceil(height * face.renderScale * 2))
+        layer.textureSize: Qt.size(Math.ceil(width * face.renderScale * SettingsService.fboOversample),
+                                   Math.ceil(height * face.renderScale * SettingsService.fboOversample))
 
         Rectangle {
             anchors.fill: parent

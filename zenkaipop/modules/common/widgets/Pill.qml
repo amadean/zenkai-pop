@@ -135,28 +135,28 @@ Item {
         scale: root.pressed ? 0.985 : (root.hovered && SettingsService.effectsActive ? 1.018 : 1.0)
 
         Behavior on scale {
-            enabled: !SettingsService.reducedEffects
+            enabled: SettingsService.animationsEnabled
             NumberAnimation {
-                duration: root.pressed ? 70 : 180
+                duration: SettingsService.animMs(root.pressed ? 70 : 170)
                 easing.type: Easing.OutCubic
             }
         }
 
         Behavior on x {
-            enabled: !SettingsService.reducedEffects
+            enabled: SettingsService.animationsEnabled
             NumberAnimation {
-                duration: root.pressed ? 80 : 260
-                easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack
-                easing.overshoot: root.pressed ? 0 : 2.2
+                duration: SettingsService.animMs(root.pressed ? 75 : 230)
+                easing.type: (root.pressed || SettingsService.reducedEffects) ? Easing.OutCubic : Easing.OutBack
+                easing.overshoot: (root.pressed || SettingsService.reducedEffects) ? 0 : 2.0
             }
         }
 
         Behavior on y {
-            enabled: !SettingsService.reducedEffects
+            enabled: SettingsService.animationsEnabled
             NumberAnimation {
-                duration: root.pressed ? 80 : 260
-                easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack
-                easing.overshoot: root.pressed ? 0 : 2.2
+                duration: SettingsService.animMs(root.pressed ? 75 : 230)
+                easing.type: (root.pressed || SettingsService.reducedEffects) ? Easing.OutCubic : Easing.OutBack
+                easing.overshoot: (root.pressed || SettingsService.reducedEffects) ? 0 : 2.0
             }
         }
 

@@ -243,8 +243,8 @@ Scope {
             NumberAnimation {
                 target: root
                 property: "lift"
-                to: -root.bounce
-                duration: 340
+                to: SettingsService.reducedEffects ? 0 : -root.bounce
+                duration: SettingsService.animMs(SettingsService.reducedEffects ? 240 : 340)
                 easing.type: Easing.OutCubic
             }
             // The settle never goes below the resting spot (it would drag the
@@ -254,21 +254,21 @@ Scope {
                 target: root
                 property: "lift"
                 to: 0
-                duration: 170
+                duration: SettingsService.reducedEffects ? 0 : SettingsService.animMs(170)
                 easing.type: Easing.InOutSine
             }
             NumberAnimation {
                 target: root
                 property: "lift"
-                to: -root.bounce * 0.14
-                duration: 110
+                to: SettingsService.reducedEffects ? 0 : -root.bounce * 0.14
+                duration: SettingsService.reducedEffects ? 0 : SettingsService.animMs(110)
                 easing.type: Easing.OutQuad
             }
             NumberAnimation {
                 target: root
                 property: "lift"
                 to: 0
-                duration: 110
+                duration: SettingsService.reducedEffects ? 0 : SettingsService.animMs(110)
                 easing.type: Easing.InQuad
             }
         }
@@ -277,8 +277,8 @@ Scope {
             target: root
             property: "tilt"
             to: 0
-            duration: 820
-            easing.type: Easing.OutElastic
+            duration: SettingsService.animMs(SettingsService.reducedEffects ? 240 : 820)
+            easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutElastic
             easing.amplitude: 1
             easing.period: 0.4
         }
@@ -312,14 +312,14 @@ Scope {
                 target: root
                 property: "lift"
                 to: root.exitPeak
-                duration: root.exitPeakMs
+                duration: SettingsService.reducedEffects ? 0 : SettingsService.animMs(root.exitPeakMs)
                 easing.type: Easing.OutQuad
             }
             NumberAnimation {
                 target: root
                 property: "lift"
                 to: root.exitDrop
-                duration: 340
+                duration: SettingsService.animMs(340)
                 easing.type: Easing.InCubic
             }
         }
@@ -328,7 +328,7 @@ Scope {
             target: root
             property: "tilt"
             to: 1
-            duration: 440
+            duration: SettingsService.animMs(440)
             easing.type: Easing.InQuad
         }
     }

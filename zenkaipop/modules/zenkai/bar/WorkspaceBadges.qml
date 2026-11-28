@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 
@@ -247,13 +248,28 @@ Item {
                     // ease; width and height are never animated, so
                     // the badge's real size never morphs.
                     Behavior on scale {
-                        NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                        enabled: SettingsService.animationsEnabled
+                        NumberAnimation {
+                            duration: SettingsService.animMs(230)
+                            easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+                            easing.overshoot: SettingsService.reducedEffects ? 0 : 1.2
+                        }
                     }
                     Behavior on anchors.horizontalCenterOffset {
-                        NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                        enabled: SettingsService.animationsEnabled
+                        NumberAnimation {
+                            duration: SettingsService.animMs(230)
+                            easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+                            easing.overshoot: SettingsService.reducedEffects ? 0 : 1.2
+                        }
                     }
                     Behavior on anchors.verticalCenterOffset {
-                        NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                        enabled: SettingsService.animationsEnabled
+                        NumberAnimation {
+                            duration: SettingsService.animMs(230)
+                            easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+                            easing.overshoot: SettingsService.reducedEffects ? 0 : 1.2
+                        }
                     }
 
                     Text {
@@ -336,16 +352,31 @@ Item {
                 height: dot.isActive && root.vertical ? mt.capDotActive : mt.capDot
 
                 Behavior on width {
-                    NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                    enabled: SettingsService.animationsEnabled
+                    NumberAnimation {
+                        duration: SettingsService.animMs(220)
+                        easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+                        easing.overshoot: SettingsService.reducedEffects ? 0 : 1.15
+                    }
                 }
                 Behavior on height {
-                    NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                    enabled: SettingsService.animationsEnabled
+                    NumberAnimation {
+                        duration: SettingsService.animMs(220)
+                        easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+                        easing.overshoot: SettingsService.reducedEffects ? 0 : 1.15
+                    }
                 }
 
                 // Pressed: shrinks a little, like the other buttons dip.
                 scale: dotArea.pressed ? 0.88 : 1.0
                 Behavior on scale {
-                    NumberAnimation { duration: dotArea.pressed ? 70 : 200; easing.type: Easing.OutBack; easing.overshoot: 2 }
+                    enabled: SettingsService.animationsEnabled
+                    NumberAnimation {
+                        duration: SettingsService.animMs(dotArea.pressed ? 70 : 180)
+                        easing.type: (dotArea.pressed || SettingsService.reducedEffects) ? Easing.OutCubic : Easing.OutBack
+                        easing.overshoot: (dotArea.pressed || SettingsService.reducedEffects) ? 0 : 2
+                    }
                 }
 
                 Rectangle {

@@ -149,8 +149,9 @@ Variants {
                         visible: !hit.containsMouse
 
                         SequentialAnimation on opacity {
-                            running: root.recording
+                            running: root.recording && SettingsService.animationsEnabled && !SettingsService.reducedEffects
                             loops: Animation.Infinite
+                            onRunningChanged: if (!running) dot.opacity = 1
                             NumberAnimation { to: 0.25; duration: 700; easing.type: Easing.InOutSine }
                             NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
                         }

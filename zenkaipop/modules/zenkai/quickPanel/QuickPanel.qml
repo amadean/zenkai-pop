@@ -1432,8 +1432,8 @@ Scope {
             NumberAnimation {
                 target: stage
                 property: "lift"
-                to: root.launching ? 0 : -root.bounce
-                duration: root.launching ? root.launchInMs : 340
+                to: (root.launching || SettingsService.reducedEffects) ? 0 : -root.bounce
+                duration: root.launching ? root.launchInMs : SettingsService.animMs(SettingsService.reducedEffects ? 240 : 340)
                 easing.type: root.launching ? Easing.BezierSpline : Easing.OutCubic
                 easing.bezierCurve: root.launchCurve
             }
@@ -1446,21 +1446,21 @@ Scope {
                 target: stage
                 property: "lift"
                 to: 0
-                duration: root.launching ? 0 : 170
+                duration: (root.launching || SettingsService.reducedEffects) ? 0 : SettingsService.animMs(170)
                 easing.type: Easing.InOutSine
             }
             NumberAnimation {
                 target: stage
                 property: "lift"
-                to: root.launching ? 0 : -root.bounce * 0.14
-                duration: root.launching ? 0 : 110
+                to: (root.launching || SettingsService.reducedEffects) ? 0 : -root.bounce * 0.14
+                duration: (root.launching || SettingsService.reducedEffects) ? 0 : SettingsService.animMs(110)
                 easing.type: Easing.OutQuad
             }
             NumberAnimation {
                 target: stage
                 property: "lift"
                 to: 0
-                duration: root.launching ? 0 : 110
+                duration: (root.launching || SettingsService.reducedEffects) ? 0 : SettingsService.animMs(110)
                 easing.type: Easing.InQuad
             }
         }
@@ -1469,8 +1469,8 @@ Scope {
             target: stage
             property: "tilt"
             to: 0
-            duration: root.launching ? root.launchTiltMs : 820
-            easing.type: root.launching ? Easing.BezierSpline : Easing.OutElastic
+            duration: root.launching ? root.launchTiltMs : SettingsService.animMs(SettingsService.reducedEffects ? 240 : 820)
+            easing.type: root.launching ? Easing.BezierSpline : (SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutElastic)
             easing.bezierCurve: root.launchCurve
             easing.amplitude: 1
             easing.period: 0.4
@@ -1487,14 +1487,14 @@ Scope {
                 target: stage
                 property: "lift"
                 to: root.launching ? stage.lift : stage.exitPeak
-                duration: root.launching ? 1 : stage.exitPeakMs
+                duration: root.launching ? 1 : (SettingsService.reducedEffects ? 0 : SettingsService.animMs(stage.exitPeakMs))
                 easing.type: Easing.OutQuad
             }
             NumberAnimation {
                 target: stage
                 property: "lift"
                 to: stage.hiddenLift
-                duration: root.launching ? root.launchOutMs : 340
+                duration: root.launching ? root.launchOutMs : SettingsService.animMs(340)
                 easing.type: root.launching ? Easing.BezierSpline : Easing.InCubic
                 easing.bezierCurve: root.launchOutCurve
             }
@@ -1504,7 +1504,7 @@ Scope {
             target: stage
             property: "tilt"
             to: 1
-            duration: root.launching ? root.launchOutMs : 440
+            duration: root.launching ? root.launchOutMs : SettingsService.animMs(440)
             easing.type: root.launching ? Easing.BezierSpline : Easing.InQuad
             easing.bezierCurve: root.launchOutCurve
         }

@@ -597,11 +597,12 @@ PanelWindow {
     property real magAmount: (hit.containsMouse && !dockWindow.dragging && dockWindow.revealed && !dockWindow.editing) ? 1 : 0
     // Entering the dock jumps straight to the pointer; after that it follows smoothly.
     Behavior on magPointer {
-        enabled: dockWindow.magAmount > 0.3
-        NumberAnimation { duration: 70; easing.type: Easing.OutQuad }
+        enabled: SettingsService.animationsEnabled && dockWindow.magAmount > 0.3
+        NumberAnimation { duration: SettingsService.animMs(70); easing.type: Easing.OutQuad }
     }
     Behavior on magAmount {
-        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled
+        NumberAnimation { duration: SettingsService.animMs(170); easing.type: Easing.OutCubic }
     }
     readonly property real magRadius: (dockWindow.iconSize + dockWindow.iconGap) * 2.2
 
@@ -1419,7 +1420,7 @@ PanelWindow {
         target: dockWindow
         property: "presetSlide"
         to: 1
-        duration: PresetMotion.outMs
+        duration: SettingsService.animMs(PresetMotion.outMs)
         easing.type: Easing.InCubic
     }
     NumberAnimation {
@@ -1427,9 +1428,9 @@ PanelWindow {
         target: dockWindow
         property: "presetSlide"
         to: 0
-        duration: PresetMotion.inMs
-        easing.type: Easing.OutBack
-        easing.overshoot: 1.1
+        duration: SettingsService.animMs(PresetMotion.inMs)
+        easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+        easing.overshoot: SettingsService.reducedEffects ? 0 : 1.1
     }
     Connections {
         target: PresetMotion
@@ -3054,14 +3055,14 @@ PanelWindow {
                             id: wideBlurLayer
                             anchors.fill: parent
 
-                            layer.enabled: wideBlur.visible
+                            layer.enabled: wideBlur.visible && (!SettingsService.reducedEffects || dockWindow.capKeys)
                             layer.smooth: true
                             layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * wideArt.texel)),
                                                        Math.max(1, Math.ceil(height * wideArt.texel)))
                             layer.effect: MultiEffect {
-                                blurEnabled: true
-                                blur: 0.7
-                                blurMax: 32
+                                blurEnabled: !SettingsService.reducedEffects
+                                blur: SettingsService.reducedEffects ? 0 : 0.7
+                                blurMax: SettingsService.reducedEffects ? 0 : 32
                                 // No fade-out to transparent at the edges (that was the haze).
                                 autoPaddingEnabled: false
                                 // Capsule: the whole pill's rounded shape.
@@ -3088,7 +3089,7 @@ PanelWindow {
                             // text on it reads, plus a touch of the theme's cyan.
                             Rectangle {
                                 anchors.fill: parent
-                                color: Qt.rgba(mt.colBorder.r, mt.colBorder.g, mt.colBorder.b, 0.38)
+                                color: Qt.rgba(mt.colBorder.r, mt.colBorder.g, mt.colBorder.b, SettingsService.reducedEffects ? 0.62 : 0.38)
                             }
                             Rectangle {
                                 anchors.fill: parent

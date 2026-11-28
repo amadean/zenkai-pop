@@ -220,9 +220,9 @@ Scope {
         target: host
         property: "reveal"
         to: 1
-        duration: 340
-        easing.type: Easing.OutBack
-        easing.overshoot: 1.3
+        duration: SettingsService.animMs(300)
+        easing.type: SettingsService.reducedEffects ? Easing.OutCubic : Easing.OutBack
+        easing.overshoot: SettingsService.reducedEffects ? 0 : 1.25
     }
 
     NumberAnimation {
@@ -230,7 +230,7 @@ Scope {
         target: host
         property: "reveal"
         to: 0
-        duration: 170
+        duration: SettingsService.animMs(160)
         easing.type: Easing.InCubic
         // The card is gone: hold the (now empty) window a few frames longer.
         onFinished: host.settle()

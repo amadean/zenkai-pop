@@ -574,10 +574,10 @@ Item {
                         width: frame.width - frame.border.width * 2
                         height: frame.height - frame.border.width * 2
 
-                        layer.enabled: true
+                        layer.enabled: tile.visible && photo.status === Image.Ready
                         layer.smooth: true
-                        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * 2)),
-                                                   Math.max(1, Math.ceil(height * 2)))
+                        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * SettingsService.fboOversample)),
+                                                   Math.max(1, Math.ceil(height * SettingsService.fboOversample)))
                         layer.effect: MultiEffect {
                             maskEnabled: true
                             maskSource: photoMask
@@ -609,10 +609,10 @@ Item {
                         width: photoClip.width
                         height: photoClip.height
                         visible: false
-                        layer.enabled: true
+                        layer.enabled: tile.visible && photo.status === Image.Ready
                         layer.smooth: true
-                        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * 2)),
-                                                   Math.max(1, Math.ceil(height * 2)))
+                        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * SettingsService.fboOversample)),
+                                                   Math.max(1, Math.ceil(height * SettingsService.fboOversample)))
 
                         Rectangle {
                             anchors.fill: parent

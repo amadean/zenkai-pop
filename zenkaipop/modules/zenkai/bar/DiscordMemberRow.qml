@@ -225,8 +225,9 @@ Rectangle {
 
                 // Each bar bounces on its own beat, so the four never move together.
                 SequentialAnimation on level {
-                    running: bars.visible
+                    running: bars.visible && SettingsService.animationsEnabled && !SettingsService.reducedEffects
                     loops: Animation.Infinite
+                    onRunningChanged: if (!running) bar.level = 14 - bar.index * 2
                     NumberAnimation { to: 22 - bar.index * 3; duration: 210 + bar.index * 60; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 6 + bar.index * 2; duration: 260 + bar.index * 50; easing.type: Easing.InOutSine }
                 }

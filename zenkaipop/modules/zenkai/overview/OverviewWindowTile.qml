@@ -122,21 +122,24 @@ Item {
     scale: root.dragging ? 1.05 : 1
 
     Behavior on x {
-        enabled: !area.dragging
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled && !area.dragging
+        NumberAnimation { duration: SettingsService.animMs(180); easing.type: Easing.OutCubic }
     }
     Behavior on y {
-        enabled: !area.dragging
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled && !area.dragging
+        NumberAnimation { duration: SettingsService.animMs(180); easing.type: Easing.OutCubic }
     }
     Behavior on width {
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled && !SettingsService.reducedEffects
+        NumberAnimation { duration: SettingsService.animMs(180); easing.type: Easing.OutCubic }
     }
     Behavior on height {
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled && !SettingsService.reducedEffects
+        NumberAnimation { duration: SettingsService.animMs(180); easing.type: Easing.OutCubic }
     }
     Behavior on scale {
-        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled
+        NumberAnimation { duration: SettingsService.animMs(120); easing.type: Easing.OutCubic }
     }
 
     Drag.active: area.dragging
@@ -225,7 +228,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 2
         color: area.pressed ? "#333fa7c4" : (area.containsMouse ? "#223fa7c4" : "transparent")
-        Behavior on color { ColorAnimation { duration: 90 } }
+        Behavior on color { enabled: SettingsService.animationsEnabled; ColorAnimation { duration: SettingsService.animMs(90) } }
     }
 
     // Window title, on hover or while dragging.

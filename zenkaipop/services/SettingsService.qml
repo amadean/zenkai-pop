@@ -346,9 +346,14 @@ Singleton {
     readonly property int changedCount: Object.keys(root.values).length
 
     // Effective UI effects flags, factoring in Low-end mode and Reduced effects.
+    readonly property bool animationsEnabled: root.flag("effects.enabled")
     readonly property bool reducedEffects: !root.flag("effects.enabled") || root.flag("effects.reduced") || root.flag("perf.lowEnd")
     readonly property bool effectsActive: !root.reducedEffects
     readonly property bool ambientEffectsActive: root.effectsActive && root.flag("effects.ambient")
+    // 1.0 full motion, 0.72 crisp low-end motion, 0.0 instant.
+    readonly property real animScale: !root.animationsEnabled ? 0.0 : (root.reducedEffects ? 0.72 : 1.0)
+    readonly property int fboOversample: root.reducedEffects ? 1 : 2
+    function animMs(ms) { return root.animationsEnabled ? Math.max(1, Math.round(ms * root.animScale)) : 0 }
 
     function set(key, value) {
         if (!(key in root.defaults))

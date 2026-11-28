@@ -703,8 +703,8 @@ SettingsPage {
             icon: "speed"
             label: "Reduced effects"
             detail: SettingsService.reducedEffects
-                ? "Ambient motion and heavy blurs disabled"
-                : "Full ambient motion and blurs"
+                ? "Lightweight smooth transitions, heavy blurs off"
+                : "Full ambient motion, spring bounces and blurs"
             checked: SettingsService.flag("effects.reduced")
             onToggled: SettingsService.toggle("effects.reduced")
         }

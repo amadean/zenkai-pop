@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 
@@ -57,7 +58,8 @@ Item {
     // take back the gap around it gradually (see Status_Bar.qml).
     property real reveal: present ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled
+        NumberAnimation { duration: SettingsService.animMs(240); easing.type: Easing.OutCubic }
     }
 
     visible: reveal > 0.001

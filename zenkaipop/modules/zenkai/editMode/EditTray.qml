@@ -388,11 +388,12 @@ PanelWindow {
                         transformOrigin: Item.Center
 
                         RotationAnimator on rotation {
-                            running: busyGlyph.visible
+                            running: busyGlyph.visible && SettingsService.animationsEnabled
                             loops: Animation.Infinite
                             from: 0
                             to: 360
                             duration: 800
+                            onRunningChanged: if (!running) busyGlyph.rotation = 0
                         }
                     }
 
