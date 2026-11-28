@@ -127,10 +127,12 @@ Scope {
     readonly property string artCacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/zenkaipop/cover-art"
     readonly property string artCacheFile: root.artCacheKey !== "" ? (root.artCacheDir + "/" + Qt.md5(root.artCacheKey)) : ""
     property string cachedArtUrl: ""
+    property string cachedForKey: ""
     property int artGen: 0
     property int pendingArtGen: 0
     property string pendingArtFile: ""
-    property string fetchStdout: ""
+    property string pendingArtKey: ""
+    property var probeTargetPlayer: null
 
     readonly property string artUrl: {
         if (player === null)
@@ -150,6 +152,7 @@ Scope {
         root.probedTrackUrl = ""
         root.probedTrackId = ""
         root.cachedArtUrl = ""
+        root.cachedForKey = ""
         root.probeStep = 0
         artProbeTimer.stop()
         if (dbusProbeProc.running)
@@ -205,8 +208,10 @@ Scope {
         root.probedTrackUrl = ""
         root.probedTrackId = ""
         root.metaRevision++
-        if (changed)
+        if (changed) {
             root.cachedArtUrl = ""
+            root.cachedForKey = ""
+        }
         root.refreshCoverCache(true)
         root.scheduleArtProbe(true)
     }
@@ -236,6 +241,7 @@ Scope {
                 root.refreshCoverCache(true)
             const dbus = String(root.player.dbusName ?? "")
             if (dbus !== "" && !dbusProbeProc.running) {
+                root.probeTargetPlayer = root.player
                 dbusProbeProc.command = [
                     "gdbus", "call", "--session",
                     "--dest", dbus,
@@ -262,47 +268,49 @@ Scope {
         }
     }
 
-    Process {
-        id: dbusProbeProc
-        property string outText: ""
-        stdout: StdioCollector {
-            onStreamFinished: dbusProbeProc.outText = text
-        }
-        onExited: code => {
-            if (code === 0 && dbusProbeProc.outText !== "" && root.player !== null) {
-                const parsed = MM.parseMprisMetadataReply(dbusProbeProc.outText)
-                if (parsed.trackUrl !== "")
-                    root.probedTrackUrl = parsed.trackUrl
-                if (parsed.trackId !== "")
-                    root.probedTrackId = parsed.trackId
-                if (parsed.artUrl !== "" && parsed.artUrl !== root.probedArtUrl) {
-                    const albumChanged = String(root.player.trackAlbum ?? "") !== ""
-                        && root.staleAlbum !== ""
-                        && String(root.player.trackAlbum ?? "") !== root.staleAlbum
-                    if (!(albumChanged && parsed.artUrl === root.staleArtUrl && root.spotifyTrackFallback !== "")) {
-                        root.probedArtUrl = parsed.artUrl
-                        root.metaRevision++
-                        root.refreshCoverCache(false)
-                    }
+    function applyDbusProbe(text) {
+        if (text !== "" && root.player !== null && root.player === root.probeTargetPlayer) {
+            const parsed = MM.parseMprisMetadataReply(text)
+            if (parsed.trackUrl !== "")
+                root.probedTrackUrl = parsed.trackUrl
+            if (parsed.trackId !== "")
+                root.probedTrackId = parsed.trackId
+            if (parsed.artUrl !== "" && parsed.artUrl !== root.probedArtUrl) {
+                const albumChanged = String(root.player.trackAlbum ?? "") !== ""
+                    && root.staleAlbum !== ""
+                    && String(root.player.trackAlbum ?? "") !== root.staleAlbum
+                if (!(albumChanged && parsed.artUrl === root.staleArtUrl && root.spotifyTrackFallback !== "")) {
+                    root.probedArtUrl = parsed.artUrl
+                    root.metaRevision++
+                    root.refreshCoverCache(false)
                 }
             }
-            dbusProbeProc.outText = ""
-            root.advanceArtProbe()
+        }
+        root.advanceArtProbe()
+    }
+
+    Process {
+        id: dbusProbeProc
+        stdout: StdioCollector {
+            // Handle result in onStreamFinished (onExited can fire before pipe EOF flush).
+            onStreamFinished: root.applyDbusProbe(text)
         }
     }
 
     function refreshCoverCache(forceReset) {
-        if (forceReset)
-            root.artGen++
+        root.artGen++
         coverFetchDelay.stop()
         if (coverDownloader.running)
             coverDownloader.running = false
-        if (player === null || root.artCacheKey === "") {
+        if (player === null || root.artCacheKey === "" || root.directArtUrl.indexOf("data:") === 0) {
             root.cachedArtUrl = ""
+            root.cachedForKey = ""
             return
         }
-        if (forceReset && !MM.localFilePath(root.directArtUrl))
+        if ((forceReset || root.artCacheKey !== root.cachedForKey) && !MM.localFilePath(root.directArtUrl)) {
             root.cachedArtUrl = ""
+            root.cachedForKey = ""
+        }
         coverFetchDelay.restart()
     }
 
@@ -317,7 +325,7 @@ Scope {
                 return
             root.pendingArtGen = root.artGen
             root.pendingArtFile = root.artCacheFile
-            root.fetchStdout = ""
+            root.pendingArtKey = root.artCacheKey
             coverDownloader.command = args
             coverDownloader.running = true
         }
@@ -326,14 +334,17 @@ Scope {
     Process {
         id: coverDownloader
         stdout: StdioCollector {
-            onStreamFinished: root.fetchStdout = text.trim()
-        }
-        onExited: code => {
-            if (code === 0 && root.pendingArtGen === root.artGen && root.pendingArtFile === root.artCacheFile) {
-                const target = root.fetchStdout !== "" ? root.fetchStdout : root.pendingArtFile
-                const resolved = MM.toFileUrl(target)
-                if (resolved !== "" && resolved !== root.cachedArtUrl)
-                    root.cachedArtUrl = resolved
+            // Handle result in onStreamFinished so local snapshot filenames are never dropped.
+            onStreamFinished: {
+                const target = text.trim()
+                if (target !== "" && root.pendingArtGen === root.artGen && root.pendingArtFile === root.artCacheFile) {
+                    const resolved = MM.toFileUrl(target)
+                    if (resolved !== "") {
+                        root.cachedForKey = root.pendingArtKey
+                        if (resolved !== root.cachedArtUrl)
+                            root.cachedArtUrl = resolved
+                    }
+                }
             }
         }
     }

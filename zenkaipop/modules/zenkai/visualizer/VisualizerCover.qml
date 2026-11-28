@@ -26,7 +26,6 @@ Item {
     readonly property string filePath: root.cacheKey !== "" ? (root.cacheDir + "/" + Qt.md5(root.cacheKey)) : ""
     property bool downloaded: false
     property string resolvedCoverFile: ""
-    property string fetchStdout: ""
     property int fetchGen: 0
     property int pendingGen: 0
     property string pendingPath: ""
@@ -72,7 +71,6 @@ Item {
                 return;
             root.pendingGen = root.fetchGen;
             root.pendingPath = root.filePath;
-            root.fetchStdout = "";
             downloader.command = args;
             downloader.running = true;
         }
@@ -81,14 +79,12 @@ Item {
     Process {
         id: downloader
         stdout: StdioCollector {
-            onStreamFinished: root.fetchStdout = text.trim()
-        }
-        // exit 0 = the file is there and not empty
-        onExited: code => {
-            if (code === 0 && root.pendingGen === root.fetchGen && root.pendingPath === root.filePath) {
-                if (root.fetchStdout !== "")
-                    root.resolvedCoverFile = root.fetchStdout;
-                root.downloaded = true;
+            onStreamFinished: {
+                const target = text.trim();
+                if (target !== "" && root.pendingGen === root.fetchGen && root.pendingPath === root.filePath) {
+                    root.resolvedCoverFile = target;
+                    root.downloaded = true;
+                }
             }
         }
     }
