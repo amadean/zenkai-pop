@@ -3,6 +3,7 @@ import Quickshell.Services.Mpris
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.zenkai.mediaControls
 
 // The media player that opens over the dock's media key (Dock.qml). Pure UI on
 // top of a MediaSource (MediaSource.qml) given as `source`.
@@ -27,19 +28,23 @@ DockCard {
                                       && root.player.length > 0
 
     readonly property real artSize: 92
-    readonly property real laneGap: 12
+    readonly property real companionGap: 10
+    readonly property real companionH: 58
+    readonly property real laneGap: 10
     readonly property real laneH: 22
     readonly property real timesH: 14
     readonly property real keysH: 40
 
+    readonly property real companionBlock: root.companionGap + root.companionH
     readonly property real lanesBlock: root.hasLength ? (root.laneGap + root.laneH + 2 + root.timesH) : 0
-    readonly property real keysY: root.artSize + root.lanesBlock + 10
+    readonly property real keysY: root.artSize + root.companionBlock + root.lanesBlock + 10
 
     contentWidth: 340
     contentHeight: root.keysY + root.keysH
 
     Behavior on contentHeight {
-        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+        enabled: SettingsService.animationsEnabled
+        NumberAnimation { duration: SettingsService.animMs(160); easing.type: Easing.OutCubic }
     }
 
     function fmt(sec) {
@@ -204,12 +209,44 @@ DockCard {
         }
     }
 
+    // ===== Bongo Cat + live lyrics =====
+    Row {
+        id: companionRow
+        x: root.pad
+        y: root.pad + root.artSize + root.companionGap
+        width: root.contentWidth
+        height: root.companionH
+        spacing: 10
+
+        BongoCat {
+            id: bongoCat
+            width: 78
+            height: companionRow.height
+            compact: true
+            playing: root.playing
+            active: root.open
+            accent: mt.accentCyan
+            accent2: mt.accentMint
+        }
+
+        MediaLyricsStrip {
+            id: lyricsStrip
+            width: companionRow.width - bongoCat.width - companionRow.spacing
+            height: companionRow.height
+            player: root.player
+            playing: root.playing
+            active: root.open
+            hasTrack: root.source ? root.source.present : false
+            accent: mt.accentCyan
+        }
+    }
+
     // ===== the lane: click or drag to seek =====
     Item {
         id: lane
         visible: root.hasLength
         x: root.pad
-        y: root.pad + root.artSize + root.laneGap
+        y: root.pad + root.artSize + root.companionBlock + root.laneGap
         width: root.contentWidth
         height: root.laneH
 
@@ -439,7 +476,8 @@ DockCard {
         spacing: 8
 
         Behavior on y {
-            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+            enabled: SettingsService.animationsEnabled
+            NumberAnimation { duration: SettingsService.animMs(160); easing.type: Easing.OutCubic }
         }
 
         Repeater {

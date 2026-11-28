@@ -598,6 +598,34 @@ ZenkaiPopup {
             }
         }
 
+        // ===== Bongo Cat + live lyrics =====
+        Row {
+            id: companionRow
+            width: stack.width
+            spacing: 10
+
+            BongoCat {
+                id: bongoCat
+                width: 82
+                height: 58
+                playing: root.playing
+                active: root.open
+                accent: root.tone
+                accent2: root.tone2
+            }
+
+            MediaLyricsStrip {
+                id: lyricsStrip
+                width: stack.width - bongoCat.width - companionRow.spacing
+                height: 58
+                player: root.p
+                playing: root.playing
+                active: root.open
+                hasTrack: root.hasTrack
+                accent: root.tone
+            }
+        }
+
         // ===== the seek lane: [elapsed] ===<>------- [length] =====
         Item {
             id: lane
