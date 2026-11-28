@@ -378,7 +378,7 @@ function failure(reason, key) {
     switch (reason) {
     case "offline": return "Couldn't reach " + (REPO_RE.test(key) ? "github.com" : key.split("/")[0]) + ": you're offline. Nothing changed."
     case "norepo": return "There's no repository at " + (REPO_RE.test(key) ? "github.com/" + key : key) + ", or it's private. Check the spelling."
-    case "noplugin": return key + " isn't a SekaiPop plugin. It has no plugin.json anywhere, so there's nothing in it to install. Nothing was kept."
+    case "noplugin": return key + " isn't a Zenkai Pop plugin. It has no plugin.json anywhere, so there's nothing in it to install. Nothing was kept."
     case "exists": return "Something is already installed under one of its plugins' names. Remove it first."
     case "nogit": return "Installing a plugin needs git, which isn't installed."
     default: return reason ? reason : "It didn't install. Nothing changed."

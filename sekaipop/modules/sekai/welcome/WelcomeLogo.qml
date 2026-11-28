@@ -64,9 +64,8 @@ Item {
     readonly property color waveDeep: Qt.darker(root.fill, 1.22)
     readonly property color waveMid: Qt.darker(root.fill, 1.08)
     readonly property color waveCrest: Qt.tint(root.fill, Qt.rgba(1, 1, 1, 0.7))
-    // The small line above the word: hiragana "se ka i". (Katakana is
-    // "\u30bb\u30ab\u30a4".)
-    property var kana: ["\u305b", "\u304b", "\u3044"]
+    // The small line above the word: hiragana "ze n ka i".
+    property var kana: ["\u305c", "\u3093", "\u304b", "\u3044"]
 
     // Sized so the whole mark (kana, sparkles and stroke included) is about 60% of
     // the page width and 32% of its height, as the logo in the video is.
@@ -145,7 +144,7 @@ Item {
     // measurement is taken again when the font is really set. Without that it was
     // taken once, before the font, for the default 9 px one, and the wave was
     // built for a letter 9 px tall.)
-    readonly property rect t1: (fm1.ascent + fm1.descent > 0) ? fm1.tightBoundingRect("S") : Qt.rect(0, 0, 0, 0)
+    readonly property rect t1: (fm1.ascent + fm1.descent > 0) ? fm1.tightBoundingRect("Z") : Qt.rect(0, 0, 0, 0)
     readonly property rect t2: (fm2.ascent + fm2.descent > 0) ? fm2.tightBoundingRect("P") : Qt.rect(0, 0, 0, 0)
     readonly property real l1Top: root.l1Y + fm1.ascent + root.t1.y
     readonly property real l1Bottom: root.l1Top + root.t1.height
@@ -666,7 +665,7 @@ Item {
                 height: comp.height
             }
 
-            // ---- first line, "Sekai": the backs, then the faces, then the textures ----
+            // ---- first line, "Zenkai": the backs, then the faces, then the textures ----
             Item {
                 width: comp.width
                 height: comp.height
@@ -677,7 +676,7 @@ Item {
 
                     x: root.l1X
                     y: root.l1Y
-                    chars: ["S", "e", "k", "a", "i"]
+                    chars: ["Z", "e", "n", "k", "a", "i"]
                     slotBase: 0
                     pixelSize: root.size
                     part: "back"
@@ -694,7 +693,7 @@ Item {
                 Line {
                     x: root.l1X
                     y: root.l1Y
-                    chars: ["S", "e", "k", "a", "i"]
+                    chars: ["Z", "e", "n", "k", "a", "i"]
                     slotBase: 0
                     pixelSize: root.size
                     part: "face"
@@ -736,7 +735,7 @@ Item {
                     x: root.pad + root.width - line2Back.implicitWidth - 4 * root.unit
                     y: root.l2Y
                     chars: ["P", "o", "p"]
-                    slotBase: 5
+                    slotBase: 6
                     pixelSize: Math.round(root.size * 0.9)
                     part: "back"
                 }
@@ -753,7 +752,7 @@ Item {
                     x: line2Back.x
                     y: root.l2Y
                     chars: ["P", "o", "p"]
-                    slotBase: 5
+                    slotBase: 6
                     pixelSize: Math.round(root.size * 0.9)
                     part: "face"
                 }
@@ -795,7 +794,7 @@ Item {
                     model: root.kana
 
                     Cell {
-                        slotBase: 8
+                        slotBase: 9
                         lineX: kanaRow.x
                         lineY: kanaRow.y
                         pixelSize: Math.round(root.size * 0.27)

@@ -1,4 +1,4 @@
--- SekaiPop: Hyprland configuration (Lua config, Hyprland 0.55+).
+-- Zenkai Pop: Hyprland configuration (Lua config, Hyprland 0.55+).
 --
 -- Built on end-4's dots-hyprland layout (GPL-3.0), rewritten around the sekaipop shell.
 --

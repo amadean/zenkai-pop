@@ -142,7 +142,7 @@ Item {
                     return ""
                 const parts = root.looked.map(p => "<b>" + p.name + "</b> " + p.version + " (" + PR.kindText(p) + ")")
                 return (n === 1 ? "1 plugin in it: " : n + " plugins in it: ") + PR.namesText(parts)
-                    + ", made for this SekaiPop's plugin api."
+                    + ", made for this Zenkai Pop plugin api."
                     + (root.lookedBad.length > 0 ? " " + root.lookedBad.length + " more didn't pass its check and would be under Didn't load." : "")
             }
             color: mt.pInkSub
@@ -215,7 +215,7 @@ Item {
             }
         }
 
-        // a newer SekaiPop needed
+        // a newer Zenkai Pop needed
         Flow {
             visible: root.tooNew
             width: parent.width
@@ -223,13 +223,13 @@ Item {
 
             PluginBadge {
                 kind: "warn"
-                text: "Needs SekaiPop " + root.entry.sekaipop
+                text: "Needs Zenkai Pop " + root.entry.sekaipop
             }
 
             Text {
                 height: 30
                 verticalAlignment: Text.AlignVCenter
-                text: "This is " + root.shellVersion + ". Update SekaiPop in About › Update, then it installs."
+                text: "This is " + root.shellVersion + ". Update Zenkai Pop in About › Update, then it installs."
                 color: mt.pInkSub
                 font.family: mt.fontFamily
                 font.pixelSize: 14

@@ -84,7 +84,7 @@ function parse(text, folder, fileList) {
         return bad("field", "plugin.json needs `api`: the plugin interface version it was written for (this shell speaks " + API_VERSION + ")", "api")
     if (SUPPORTED.indexOf(m.api) < 0)
         return bad(m.api > API_VERSION ? "api-new" : "api-old", "written for plugin api " + m.api + ", this shell speaks " + SUPPORTED.join(", ")
-            + (m.api > API_VERSION ? " (update SekaiPop)" : " (update the plugin)"))
+            + (m.api > API_VERSION ? " (update Zenkai Pop)" : " (update the plugin)"))
 
     var settings = {}
     if (m.settings !== undefined) {

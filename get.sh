@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# get.sh: the one-command installer for SekaiPop.
+# get.sh: the one-command installer for Zenkai Pop.
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh)
 #
-# It downloads SekaiPop into a temporary folder, runs install.sh from there (so nobody
+# It downloads Zenkai Pop into a temporary folder, runs install.sh from there (so nobody
 # has to clone, chmod or cd), and cleans up afterwards. Everything after the script is
 # passed on to install.sh, for example:
 #
@@ -51,13 +51,13 @@ else
 fi
 
 # ---- download: git if there is one, otherwise a tarball
-say "Downloading SekaiPop ($REF)"
+say "Downloading Zenkai Pop ($REF)"
 if have git; then
     if [ -d "$DIR/.git" ]; then
         git -C "$DIR" fetch --quiet --depth 1 origin "$REF"
         git -C "$DIR" checkout --quiet --force FETCH_HEAD
     else
-        [ -z "$(ls -A "$DIR" 2>/dev/null)" ] || die "$DIR is not empty and is not a SekaiPop download."
+        [ -z "$(ls -A "$DIR" 2>/dev/null)" ] || die "$DIR is not empty and is not a Zenkai Pop download."
         git clone --quiet --depth 1 --branch "$REF" "$REPO" "$DIR"
     fi
 elif have curl && have tar; then

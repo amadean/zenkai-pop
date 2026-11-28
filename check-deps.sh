@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-deps.sh: read-only dependency check for the SekaiPop Quickshell rice.
+# check-deps.sh: read-only dependency check for the Zenkai Pop Quickshell rice.
 # Run it BEFORE installing the rice. It installs nothing and changes nothing.
 #
 #   ./check-deps.sh            full report
@@ -125,7 +125,7 @@ qtplugin() {
     record "$tier" "$label" "$found" "$pkg" pac "$note"
 }
 
-printf '\n  %s%s %sSekaiPop dependency check%s   %s(read-only, nothing is installed)%s\n' "$PK" "$G_NOTE" "$B" "$Z" "$D" "$Z"
+printf '\n  %s%s %sZenkai Pop dependency check%s   %s(read-only, nothing is installed)%s\n' "$PK" "$G_NOTE" "$B" "$Z" "$D" "$Z"
 
 # --------------------------------------------------------------------------
 section "System"

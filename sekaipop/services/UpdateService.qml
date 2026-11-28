@@ -110,7 +110,7 @@ Singleton {
             ? root.behind + (root.behind === 1 ? " new commit is" : " new commits are") + " waiting upstream."
             : (!root.isGit && !root.managed && root.latest !== "" ? "Version " + root.latest + " is out." : "A newer version is on GitHub.")
         Quickshell.execDetached(["notify-send", "-a", "sekaipop", "-i", "material:system_update",
-            "SekaiPop update available", what + " Open Settings \u2192 About / Update to install it."])
+            "Zenkai Pop update available", what + " Open Settings \u2192 About / Update to install it."])
     }
 
     function update() {

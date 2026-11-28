@@ -113,7 +113,7 @@ SettingsPage {
             spacing: 2
 
             Text {
-                text: "SekaiPop"
+                text: "Zenkai Pop"
                 color: mt.pInk
                 font.family: mt.fontFamily
                 font.pixelSize: 34

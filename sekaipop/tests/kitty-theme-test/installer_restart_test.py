@@ -115,7 +115,7 @@ class InstallerRestartTest(unittest.TestCase):
         output = self.install_tty(answer='y')
         self.assertIn('Keeping the current Kitty colour choice', output)
         self.assertNotIn('configuration validation is unavailable', output)
-        self.assertNotIn("Enable SekaiPop's dynamic Kitty colours?", output)
+        self.assertNotIn("Enable Zenkai Pop's dynamic Kitty colours?", output)
         self.assertFalse((self.home / 'config/kitty').exists())
 
     @unittest.skipUnless(shutil.which('kitty'), 'requires the Kitty executable')
@@ -144,7 +144,7 @@ class InstallerRestartTest(unittest.TestCase):
         self.env['TEST_AUDIT_FAIL'] = '1'
         config = self.write(self.home / 'config/kitty/kitty.conf', 'background $term0\n')
         output = self.install_tty(answer='n')
-        self.assertIn("Enable SekaiPop's dynamic Kitty colours?", output)
+        self.assertIn("Enable Zenkai Pop's dynamic Kitty colours?", output)
         self.assertEqual(self.calls(), ['status kitty'])
         self.assertNotIn('not a valid colour', output)
         self.assertEqual(config.read_text(), 'background $term0\n')
@@ -154,7 +154,7 @@ class InstallerRestartTest(unittest.TestCase):
         self.env['TEST_AUDIT_FAIL'] = '1'
         config = self.write(self.home / 'config/kitty/kitty.conf', 'background $term0\n')
         output = self.install_tty(answer='y', success=False)
-        self.assertLess(output.index("Enable SekaiPop's dynamic Kitty colours?"),
+        self.assertLess(output.index("Enable Zenkai Pop's dynamic Kitty colours?"),
                         output.index('not a valid colour'))
         self.assertIn('Kitty colour sync could not be enabled', output)
         self.assertEqual(self.calls(), ['status kitty', 'enable kitty'])
@@ -165,7 +165,7 @@ class InstallerRestartTest(unittest.TestCase):
         for options in (('--dry-run',), ('--yes',), ('--kitty', 'keep')):
             with self.subTest(options=options):
                 output = self.install_tty(*options, answer='y')
-                self.assertNotIn("Enable SekaiPop's dynamic Kitty colours?", output)
+                self.assertNotIn("Enable Zenkai Pop's dynamic Kitty colours?", output)
                 self.assertTrue(all(call == 'status kitty' for call in self.calls()), self.calls())
                 self.assertFalse((self.home / 'config/kitty').exists())
 
@@ -174,7 +174,7 @@ class InstallerRestartTest(unittest.TestCase):
         self.real_helper()
         config = self.write(self.home / 'config/kitty/kitty.conf', 'background $term0\n')
         output = self.install_tty(answer='y', success=False)
-        self.assertLess(output.index("Enable SekaiPop's dynamic Kitty colours?"), output.index('$term0'))
+        self.assertLess(output.index("Enable Zenkai Pop's dynamic Kitty colours?"), output.index('$term0'))
         self.assertIn('Kitty colour sync could not be enabled', output)
         self.assertEqual(config.read_text(), 'background $term0\n')
         self.assertFalse((config.parent / 'sekaipop-colors.conf').exists())
@@ -182,7 +182,7 @@ class InstallerRestartTest(unittest.TestCase):
     def test_skip_upgrade_explains_restart_requirement(self):
         self.write(self.installed / 'shell.qml', '// old shell\n')
         output = self.install('--kitty', 'keep')
-        self.assertIn('Restart SekaiPop to load the installed shell', output)
+        self.assertIn('Restart Zenkai Pop to load the installed shell', output)
         self.assertEqual((self.installed / 'shell.qml').read_text(), '// new shell\n')
 
     def test_enable_never_calls_a_running_shell(self):

@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>SekaiPop</h1>
+<h1>Zenkai Pop</h1>
 
 <img src="assets/highlights.svg" alt="Phone control center, Sekai Pad equalizer, Edit Desktop, shader wallpaper transitions, two lockscreens, installs from a bare Arch" width="82%">
 
@@ -20,7 +20,7 @@
 
 <br>
 
-<img src="assets/shot-desktop-widgets.png" alt="SekaiPop desktop with clock, weather, calendar, to-do, palette, user card, sticky notes and lyrics widgets" width="100%">
+<img src="assets/shot-desktop-widgets.png" alt="Zenkai Pop desktop with clock, weather, calendar, to-do, palette, user card, sticky notes and lyrics widgets" width="100%">
 
 <sub>Clock, weather, calendar, to-do, palette, user card, sticky notes, lyrics and custom images. Every widget is draggable, resizable and optional.</sub>
 
@@ -61,7 +61,7 @@ Press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>. Left click adds or edi
 
 <h2 id="different"><img src="assets/tag-different.svg" alt="What makes it different" height="80"></h2>
 
-Most shells pick one look and theme it. SekaiPop starts from a single design language, applies it to everything, and adds a few ideas of its own.
+Most shells pick one look and theme it. Zenkai Pop starts from a single design language, applies it to everything, and adds a few ideas of its own.
 
 <table>
 <tr>
@@ -174,7 +174,7 @@ The portals are what make screen sharing work in Discord, browsers and OBS.
 curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash
 ```
 
-That is the whole install. It downloads SekaiPop, then does three jobs:
+That is the whole install. It downloads Zenkai Pop, then does three jobs:
 
 1. **Dependencies:** packages (repos and AUR), Google Sans Flex, services, groups.
 2. **The shell:** copied to `~/.config/quickshell/sekaipop` (an older copy is kept as `.bak-<time>`).
@@ -231,8 +231,8 @@ It is read-only: it lists what is installed and what is missing, and changes not
 | `--hypr merge` | **Keep your config**, only add a small `sekaipop_session` file |
 | `--hypr skip` | Don't touch Hyprland at all |
 | `--kitty keep` | Keep the current Kitty theme choice and report problems with an existing integration |
-| `--kitty enable` | Opt in to SekaiPop's Kitty colours after validating the configuration |
-| `--restore-kitty` | Remove SekaiPop's Kitty integration and exit |
+| `--kitty enable` | Opt in to Zenkai Pop's Kitty colours after validating the configuration |
+| `--restore-kitty` | Remove Zenkai Pop's Kitty integration and exit |
 | `--no-deps` | Only copy files, install no packages |
 | `--rice DIR` | Install a different copy of the `sekaipop` folder |
 | `--restore` | Put back the Hyprland config backed up by the last run |
@@ -263,9 +263,9 @@ Colour sync requires **Kitty 0.47 or newer**. If Kitty cannot be checked safely,
 
 Kitty sync is opt-in. Use `./install.sh --kitty enable`, **Settings → Desktop → App colours → kitty**, or `qs -c sekaipop ipc call apptheme apply kitty`. Repeat installs keep your choice. Kitty, Fish and Terminal prompt remain independent. For the low-level script, only `app-theme.sh enable kitty` can add the managed include; `apply kitty` and `sync kitty` only refresh an existing integration. This prevents an old in-memory shell's background `apply` from reversing a later revoke when it uses the updated helper.
 
-**Start or restart SekaiPop after `./install.sh --kitty enable` to supply the current palette.** To refresh an existing integration manually, use `qs -c sekaipop ipc call apptheme syncKitty`; this does not enable it.
+**Start or restart Zenkai Pop after `./install.sh --kitty enable` to supply the current palette.** To refresh an existing integration manually, use `qs -c sekaipop ipc call apptheme syncKitty`; this does not enable it.
 
-SekaiPop manages one exact marker/include pair and one generated palette. Before adding the include it uses the installed Kitty's parser to report invalid values, missing includes and duplicate references. It never disables third-party theme references for you. For an obsolete template containing `$term0`, review the reported location and fix or comment out that reference yourself. Once enabled, unrelated invalid options do not stop palette updates; valid later colour overrides still require review.
+Zenkai Pop manages one exact marker/include pair and one generated palette. Before adding the include it uses the installed Kitty's parser to report invalid values, missing includes and duplicate references. It never disables third-party theme references for you. For an obsolete template containing `$term0`, review the reported location and fix or comment out that reference yourself. Once enabled, unrelated invalid options do not stop palette updates; valid later colour overrides still require review.
 
 Automatic management supports ordinary static includes and filename globs in a fixed directory, such as `themes/*.conf`. It refuses `envinclude`, `geninclude`, environment-variable include paths (except `KITTY_OS` and escaped literal dollars), recursive/parent-directory globs, glob directory wildcards, automatic Kitty theme files, and linked glob directories. These need manual configuration rather than an attempted simulation of every process's environment. Existing regular `kitty.conf` symlinks are supported. Dangling config links and linked palette files require manual adjustment. No generator is executed by the checker.
 
@@ -275,7 +275,7 @@ Backups are kept under `${XDG_STATE_HOME:-~/.local/state}/sekaipop/kitty-backups
 
 The hook is the only stored opt-in. Status is derived: `off` means no hook, `pending` means waiting for a palette, `on` means a verified static integration, `blocked` means an installed hook needs review, and `conflict` means even the hook could not be verified (`missing` means Kitty is absent with no hook). Operation failures are tracked separately in memory. Live reload covers windows using the same config directory, including `-o font_size=12`; explicit `--config` and palette overrides are left to their owner.
 
-The installer never sends Kitty mutation IPC to a possibly old shell or one with a different environment. It reports hook setup separately from colour application: start/restart SekaiPop with the same `KITTY_CONFIG_DIRECTORY` (and XDG configuration paths) to supply the palette. A custom `KITTY_CONFIG_DIRECTORY` must be absolute; `~/` uses that process's home directory. Visible SekaiPop instances targeting that directory are checked read-only with `qs list` and the `kittyProtocol` IPC method. Stop or restart an old runtime before mutations; updating its files alone does not update its in-memory service. Independent writers and shells in other runtime namespaces must be stopped manually. `--hypr skip` does not write Hyprland configuration or force a shell restart. Restore requires the helper shipped alongside the current installer, never an unknown installed version. `--dry-run` previews without changing files.
+The installer never sends Kitty mutation IPC to a possibly old shell or one with a different environment. It reports hook setup separately from colour application: start/restart Zenkai Pop with the same `KITTY_CONFIG_DIRECTORY` (and XDG configuration paths) to supply the palette. A custom `KITTY_CONFIG_DIRECTORY` must be absolute; `~/` uses that process's home directory. Visible Zenkai Pop instances targeting that directory are checked read-only with `qs list` and the `kittyProtocol` IPC method. Stop or restart an old runtime before mutations; updating its files alone does not update its in-memory service. Independent writers and shells in other runtime namespaces must be stopped manually. `--hypr skip` does not write Hyprland configuration or force a shell restart. Restore requires the helper shipped alongside the current installer, never an unknown installed version. `--dry-run` previews without changing files.
 
 ### Your own changes
 
@@ -361,7 +361,7 @@ Volume and brightness keys go through the shell's on-screen display.
 > [!CAUTION]
 > The region selector's **search** action uploads the cropped screenshot to `uguu.se` before opening Google Lens. Don't use it on anything private.
 
-SekaiPop is built on other people's work, and I'm grateful to all of them.
+Zenkai Pop is built on other people's work, and we're grateful to all of them.
 
 **The foundation**
 
@@ -369,7 +369,7 @@ SekaiPop is built on other people's work, and I'm grateful to all of them.
 - **[end4](https://github.com/end-4)** and [dots-hyprland](https://github.com/end-4/dots-hyprland) (Illogical Impulse): the foundation of this whole shell. The Hyprland configuration in `hypr/` is adapted from it, the installer follows the idea of `./setup install`, and the Anti-Flashbang shaders are copied unchanged (GPL-3.0). The cheat sheet, the Overview and the way Settings is organised also take after it.
 - **[pCtrade](https://github.com/pctrade)** (end4-pC): the inspiration for how customizable this shell is, and for his support along the way. The `aurora`, `dots`, `mirror` and `ring` audio visualizers are ported from his work.
 - **[p3dro](https://github.com/P3DROVFX)**'s fork of Illogical Impulse: the Discord Voice service the bar pill and popup are ported from.
-- **[ilyamiro](https://github.com/ilyamiro)** and his Serpentium shell: the equalizer engine behind the Sekai Pad. The 10-band EasyEffects backend (`equalizer.sh`) came to SekaiPop through the pC fork, and the welcome screen follows the structure of his `Start.qml`. The handheld-console design of the Sekai Pad is SekaiPop's own.
+- **[ilyamiro](https://github.com/ilyamiro)** and his Serpentium shell: the equalizer engine behind the Sekai Pad. The 10-band EasyEffects backend (`equalizer.sh`) came to SekaiPop through the pC fork, and the welcome screen follows the structure of his `Start.qml`. The handheld-console design of the Sekai Pad is Zenkai Pop's own.
 
 **Projects it uses**
 

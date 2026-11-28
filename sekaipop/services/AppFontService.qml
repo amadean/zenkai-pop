@@ -273,7 +273,7 @@ Singleton {
 
         function status(): string {
             return "apps: " + root.shownUi + " " + root.shownUiSize + ", monospace: " + root.shownMono + " " + root.shownMonoSize
-                + (root.chosen ? " (picked in SekaiPop, put back at start)" : " (the system's)")
+                + (root.chosen ? " (picked in Zenkai Pop, put back at start)" : " (the system's)")
         }
 
         function ui(family: string, size: int): void {

@@ -5,7 +5,7 @@
 // counter in the corner follows the length of the list).
 //
 //   kind   which hero the slide has (see WelcomePage.qml):
-//            "logo"    the SekaiPop logo springing in (the video's first slide)
+//            "logo"    the Zenkai Pop logo springing in (the video's first slide)
 //            "glyph"   one big icon sticker that is built up layer by layer
 //            "units"   a full-width black band with one sticker per unit theme
 //            "frame"   a framed picture (the desktop's own wallpaper)
@@ -28,7 +28,7 @@
 var SLIDES = [
     {
         kind: "logo",
-        title: "Welcome to SekaiPop,\nyour Project SEKAI desktop",
+        title: "Welcome to Zenkai Pop,\nyour Project SEKAI desktop",
         sub: "",
         top: true,
         ghost: true

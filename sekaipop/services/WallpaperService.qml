@@ -616,7 +616,7 @@ Singleton {
             console.warn("WallpaperService:", st.message);
             if (SettingsService.flag("wallpaper.video")) {
                 Quickshell.execDetached([
-                    "notify-send", "-a", "SekaiPop", "-i", "video-display",
+                    "notify-send", "-a", "Zenkai Pop", "-i", "video-display",
                     "Video wallpaper hardware decode", st.message
                 ]);
             }

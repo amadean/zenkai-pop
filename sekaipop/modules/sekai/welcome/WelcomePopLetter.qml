@@ -39,7 +39,7 @@ import "../../common/functions/WelcomeMath.js" as WM
 WelcomeLetter {
     id: root
 
-    // Which letter of the logo: 0..4 "Sekai", 5..7 "Pop", 8..10 the kana.
+    // Which letter of the logo: 0..5 "Zenkai", 6..8 "Pop", 9..12 the kana.
     property int slot: 0
     property real reveal: 0
     property real leave: 0

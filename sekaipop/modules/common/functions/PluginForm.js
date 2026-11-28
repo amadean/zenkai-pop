@@ -170,9 +170,9 @@ function skipInfo(s) {
     case "object":
         return { reason: "Its plugin.json has a mistake in it, so the shell can't read it.", fix: authorFix, action: "folder" }
     case "api-new":
-        return { reason: "Made for a newer SekaiPop than this one.", fix: "To fix: update SekaiPop", action: "update" }
+        return { reason: "Made for a newer Zenkai Pop than this one.", fix: "To fix: update Zenkai Pop", action: "update" }
     case "api-old":
-        return { reason: "Made for an older SekaiPop.", fix: "To fix: update the plugin (git pull in its folder)", action: "folder" }
+        return { reason: "Made for an older Zenkai Pop.", fix: "To fix: update the plugin (git pull in its folder)", action: "folder" }
     case "id":
         return { reason: "Its folder is named differently from its id.", fix: "To fix: rename the folder to the plugin's id", action: "folder" }
     case "folder":

@@ -224,7 +224,7 @@ SectionCard {
             width: parent.width
             icon: parent.look.reason === "noplugin" ? "do_not_disturb_on" : parent.look.reason === "offline" ? "cloud_off" : "error"
             text: parent.look.reason === "noplugin"
-                ? "<b>" + parent.look.key + " isn't a SekaiPop plugin.</b> It has no plugin.json anywhere, so there's nothing in it to install. Nothing was kept."
+                ? "<b>" + parent.look.key + " isn't a Zenkai Pop plugin.</b> It has no plugin.json anywhere, so there's nothing in it to install. Nothing was kept."
                 : parent.look.message
         }
     }

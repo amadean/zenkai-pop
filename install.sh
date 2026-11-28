@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh: one command to turn a minimal Hyprland system into the SekaiPop desktop.
+# install.sh: one command to turn a minimal Hyprland system into the Zenkai Pop desktop.
 #
 # What it does:
 #   1. dependencies   packages, fonts, services, groups     (runs install-deps.sh)
@@ -18,8 +18,8 @@
 #                       merge  = keep YOUR config, only add a small sekaipop_session file to it
 #                       skip   = do not touch Hyprland at all
 #   --kitty MODE        keep   = keep the current Kitty theme choice
-#                       enable = opt in to SekaiPop's Kitty colours after validation
-#   --restore-kitty     remove only SekaiPop's Kitty colour integration and exit
+#                       enable = opt in to Zenkai Pop's Kitty colours after validation
+#   --restore-kitty     remove only Zenkai Pop's Kitty colour integration and exit
 #   --no-deps           do not install packages / services (only copy files)
 #   --with-tests        also copy the developer tests folder
 #   --restore           put back the Hyprland config that was backed up by the last run
@@ -104,13 +104,13 @@ QS_DEST="$CFG/quickshell/sekaipop"
 TS=$(date +%Y%m%d-%H%M%S)
 hypr_running() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && have hyprctl && hyprctl version >/dev/null 2>&1; }
 
-banner "SekaiPop installer" "Quickshell + Hyprland desktop"
+banner "Zenkai Pop installer" "Quickshell + Hyprland desktop"
 
 if [ "$RESTORE_KITTY" = 1 ]; then
     step "Restoring Kitty colours"
     KITTY_THEME="$HERE/sekaipop/scripts/theming/app-theme.sh"
     if [ ! -f "$KITTY_THEME" ] || [ ! -f "$HERE/sekaipop/scripts/theming/kitty-theme.py" ]; then
-        echo "The bundled Kitty helper is missing. Run --restore-kitty from a complete current SekaiPop checkout." >&2
+        echo "The bundled Kitty helper is missing. Run --restore-kitty from a complete current Zenkai Pop checkout." >&2
         exit 1
     fi
     KITTY_FLAGS=()
@@ -181,7 +181,7 @@ SRC_HYPR="$HERE/hypr"
 if [ "$HYPR" = auto ]; then
     HYPR=full
     if [ "$HAVE_CFG" = 1 ]; then
-        if grep -qsE 'SekaiPop( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null; then
+        if grep -qsE '(Zenkai ?Pop|SekaiPop)( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null; then
             info "your Hyprland config is already the sekaipop one: it will be updated (your custom/ folder is kept)"
         else
             warn "you already have a Hyprland config in $HYPR_DEST."
@@ -276,7 +276,7 @@ else
     kitty_status=$(sh "$KITTY_THEME" status kitty) || kitty_status=conflict
     if [ "$KITTY" = auto ] && [ "$FIRST_INSTALL" = 1 ] && [ "$kitty_status" = off ] &&
         [ "$YES" = 0 ] && [ "$DRY" = 0 ] && [ -t 0 ]; then
-        read -r -p "  Enable SekaiPop's dynamic Kitty colours? [y/N] " answer
+        read -r -p "  Enable Zenkai Pop's dynamic Kitty colours? [y/N] " answer
         case "$answer" in y|Y|yes|YES) KITTY=enable ;; esac
     fi
     if [ "$KITTY" = enable ]; then
@@ -285,7 +285,7 @@ else
         if sh "$KITTY_THEME" enable kitty "${KITTY_FLAGS[@]}"; then
             if [ "$DRY" = 0 ]; then
                 ok "Kitty hook is ready; palette sync is not yet confirmed."
-                info "Start or restart SekaiPop with the same KITTY_CONFIG_DIRECTORY to supply the palette."
+                info "Start or restart Zenkai Pop with the same KITTY_CONFIG_DIRECTORY to supply the palette."
             fi
         else
             fail "Kitty colour sync could not be enabled (see above)"
@@ -294,7 +294,7 @@ else
         info "Keeping the current Kitty colour choice."
         case "$kitty_status" in
             off|missing|on) ;;
-            pending) info "Kitty integration is waiting for the current palette; start or restart SekaiPop." ;;
+            pending) info "Kitty integration is waiting for the current palette; start or restart Zenkai Pop." ;;
             blocked|conflict)
                 warn "Kitty integration needs review; no Kitty configuration was changed."
                 info "Inspect it with: sh \"$KITTY_THEME\" check kitty"
@@ -358,7 +358,7 @@ step "3. Hyprland"
 # Your own config is saved under a time-stamped name (and kept for good: --restore uses it).
 # Re-running the installer on a config that is already ours only keeps one rolling "previous" copy,
 # so it can never push your original out of reach.
-OURS=0; grep -qsE 'SekaiPop( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null && OURS=1
+OURS=0; grep -qsE '(Zenkai ?Pop|SekaiPop)( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null && OURS=1
 if [ "$OURS" = 1 ]; then BACKUP_TO="$CFG/hypr.sekaipop-previous"; else BACKUP_TO="$CFG/hypr.sekaipop-backup-$TS"; fi
 case "$HYPR" in
   skip) info "left alone (--hypr skip). Start the shell yourself with:  qs -c sekaipop" ;;
@@ -453,13 +453,13 @@ if [ "$DRY" = 0 ] && [ "$HYPR" = full ] && hypr_running; then
         fi
     fi
 elif [ "$DRY" = 0 ] && [ "$HYPR" = skip ] && [ "$REPLACED" = 1 ]; then
-    warn "Restart SekaiPop to load the installed shell if it is already running."
+    warn "Restart Zenkai Pop to load the installed shell if it is already running."
 elif [ "$DRY" = 0 ] && [ "$HYPR" != skip ] && [ "$REPLACED" = 1 ] && shell_running; then
     printf '\n'
     ask "The shell is running on the old files. Restart it now?" && restart_shell
 fi
 if [ "${#FAILED[@]}" -eq 0 ]; then
-    [ "$DRY" = 1 ] && result ok "Dry run finished, nothing was changed" || result ok "SekaiPop is installed"
+    [ "$DRY" = 1 ] && result ok "Dry run finished, nothing was changed" || result ok "Zenkai Pop is installed"
 else
     result bad "Finished with ${#FAILED[@]} problem(s), see above"
 fi

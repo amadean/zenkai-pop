@@ -115,7 +115,7 @@ assert.deepStrictEqual(["Counting objects: 100% (5/5)", "Compressing objects:  4
 assert.match(PR.failure("offline", "someone/sekaipop-mpd"), /Couldn't reach github.com: you're offline/)
 assert.match(PR.failure("offline", "codeberg.org/me/x"), /Couldn't reach codeberg.org/)
 assert.match(PR.failure("norepo", "someone/sekaipop-mdp"), /no repository at github.com\/someone\/sekaipop-mdp, or it's private/)
-assert.match(PR.failure("noplugin", "someone/dotfiles"), /someone\/dotfiles isn't a SekaiPop plugin/)
+assert.match(PR.failure("noplugin", "someone/dotfiles"), /someone\/dotfiles isn't a Zenkai Pop plugin/)
 assert.match(PR.failure("exists", "a/b"), /already installed/)
 assert.match(PR.failure("nogit", "a/b"), /needs git/)
 assert.strictEqual(PR.failure("fatal: weird", "a/b"), "fatal: weird")

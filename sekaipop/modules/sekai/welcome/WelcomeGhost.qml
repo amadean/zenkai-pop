@@ -43,7 +43,7 @@ Item {
             Text {
                 x: lines.dx
                 y: lines.dy
-                text: "Sekai"
+                text: "Zenkai"
                 color: lines.ink
                 font.family: Theme.fontFamily
                 font.pixelSize: root.fontPx

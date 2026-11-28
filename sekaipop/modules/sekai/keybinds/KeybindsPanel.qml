@@ -844,7 +844,7 @@ Scope {
                                         lineHeight: 1.2
                                         text: KeybindService.niri
                                             ? "This panel changes Hyprland's binds, and the shell is running on niri. Set your keys in niri's own config, as `spawn \"qs\" \"-c\" \"sekaipop\" \"ipc\" \"call\" ...` binds."
-                                            : "Changes made here are saved in a file of SekaiPop's, and your config doesn't load that file yet. Add this line to "
+                                            : "Changes made here are saved in a file of Zenkai Pop's, and your config doesn't load that file yet. Add this line to "
                                               + (KeybindService.mode === "lua" ? "hyprland.lua" : "hyprland.conf") + " once, and this panel switches on by itself:"
                                         color: root.mt.pInk
                                         font.family: root.mt.fontFamily
