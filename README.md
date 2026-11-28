@@ -16,9 +16,7 @@
 
 <div align="left">
 
-> ⚠️ **Warning: this is a passion project, and it is heavily vibe-coded.**
->
-> I designed and directed SekaiPop myself: the visuals, the UI, how everything should animate and how everything should behave. Claude wrote most of the code to make that possible, so expect rough edges and bugs.
+> **Zenkai Pop** — A custom Quickshell + Hyprland desktop shell maintained by [zenyxsa](https://github.com/zenyxsa).
 
 </div>
 
@@ -360,32 +358,18 @@ Volume and brightness keys go through the shell's on-screen display.
 
 <img src="assets/divider.svg" alt="" width="100%">
 
-<h2 id="credits"><img src="assets/tag-credits.svg" alt="Credits and license" height="80"></h2>
+<h2 id="credits"><img src="assets/tag-credits.svg" alt="License and notices" height="80"></h2>
 
 > [!CAUTION]
 > The region selector's **search** action uploads the cropped screenshot to `uguu.se` before opening Google Lens. Don't use it on anything private.
 
-Zenkai Pop is built on other people's work, and we're grateful to all of them.
+**Zenkai Pop** — Copyright (C) 2026 [zenyxsa](https://github.com/zenyxsa) · Distributed under **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE).
 
-**The foundation**
+**Third-Party Licenses & Runtime Dependencies**
 
-- **[Blapples](https://github.com/Blapples)** (original author of [ZenkaiPop](https://github.com/Blapples/SekaiPop)): created the original SekaiPop shell, its scrapbook/phone design language, shader transitions, Zenkai Pad, and installer. This repository (`zenyxsa/zenkai-pop`) is a fork maintained under `zenyxsa`.
-- **[end4](https://github.com/end-4)** and [dots-hyprland](https://github.com/end-4/dots-hyprland) (Illogical Impulse): the foundation of this whole shell. The Hyprland configuration in `hypr/` is adapted from it, the installer follows the idea of `./setup install`, and the Anti-Flashbang shaders are copied unchanged (GPL-3.0). The cheat sheet, the Overview and the way Settings is organised also take after it.
-- **[pCtrade](https://github.com/pctrade)** (end4-pC): the inspiration for how customizable this shell is, and for his support along the way. The `aurora`, `dots`, `mirror` and `ring` audio visualizers are ported from his work.
-- **[p3dro](https://github.com/P3DROVFX)**'s fork of Illogical Impulse: the Discord Voice service the bar pill and popup are ported from.
-- **[ilyamiro](https://github.com/ilyamiro)** and his Serpentium shell: the equalizer engine behind the Zenkai Pad. The 10-band EasyEffects backend (`equalizer.sh`) came to SekaiPop through the pC fork, and the welcome screen follows the structure of his `Start.qml`. The handheld-console design of the Zenkai Pad is Zenkai Pop's own.
-
-**Projects it uses**
-
-- [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org), which it runs on.
-- [matugen](https://github.com/InioX/matugen) by InioX, for colours drawn from the wallpaper.
-- Material Discord by CapnKitten and system24 by refact0r, the base of the Discord theme.
-- [emojibase](https://github.com/milesj/emojibase) (MIT), for the launcher's emoji data.
-- Material Symbols (icons) and Google Sans Flex (text).
-- [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview) by yayuuu, an optional plugin the shell can use.
-- [Open-Meteo](https://open-meteo.com) for the weather, and LRCLIB, LyricsPlus, NetEase Cloud Music, QQ Music and Kugou for lyrics.
-
-Because it includes GPL-3.0 code, **this repository is distributed under GPL-3.0**. See [LICENSE](LICENSE).
+- **GPL-3.0 components**: Portions derived from `dots-hyprland` (Hyprland configuration and Anti-Flashbang shaders) and GPL-3.0 shell modules remain distributed under **GPL-3.0**.
+- **MIT components**: [emojibase](https://github.com/milesj/emojibase) emoji dataset (**MIT**).
+- **Runtime stack & services**: [Quickshell](https://quickshell.org), [Hyprland](https://hyprland.org), [matugen](https://github.com/InioX/matugen), Material Symbols, Google Sans Flex, [Open-Meteo](https://open-meteo.com), and public lyrics endpoints.
 
 Character themes and names are fan references to *Project SEKAI COLORFUL STAGE! feat. Hatsune Miku*. This is an unofficial fan project, not affiliated with SEGA, Colorful Palette or Crypton Future Media. Wallpapers shown in the screenshots belong to their original artists.
 

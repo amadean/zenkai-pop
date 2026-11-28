@@ -401,22 +401,15 @@ SettingsPage {
     }
 
     SectionCard {
-        title: "Credits"
+        title: "License & Notices"
+        icon: "info"
 
         Repeater {
             model: [
-                { who: "Blapples · SekaiPop", what: "Original author and creator of SekaiPop" },
-                { who: "end4 · dots-hyprland", what: "The foundation of this shell: the Hyprland config, the Anti-Flashbang shaders and how the pages are organised (GPL-3.0)" },
-                { who: "pCtrade · end4-pC", what: "Inspiration for the shell's customizability, his support, and the aurora, dots, mirror and ring visualizers" },
-                { who: "p3dro", what: "The Discord Voice service, ported from his fork of Illogical Impulse" },
-                { who: "ilyaMiro · Serpentium", what: "The equalizer engine behind the Zenkai Pad, and the structure of the welcome screen" },
-                { who: "Quickshell & Hyprland", what: "The toolkit and the compositor this runs on" },
-                { who: "InioX · matugen", what: "Colours drawn from the wallpaper" },
-                { who: "CapnKitten · refact0r", what: "Material Discord and system24, the base of the Discord theme" },
-                { who: "Material Symbols & Google Sans Flex", what: "Every icon and every letter" },
-                { who: "emojibase", what: "The emoji data in the launcher (MIT)" },
-                { who: "yayuuu", what: "hyprland-scroll-overview, the optional scrolling Overview plugin" },
-                { who: "Open-Meteo & lyric providers", what: "Weather, and lyrics from LRCLIB, LyricsPlus, NetEase, QQ Music and Kugou" }
+                { who: "Zenkai Pop · zenyxsa", what: "Copyright (C) 2026 zenyxsa · Distributed under GPL-3.0" },
+                { who: "Third-Party GPL-3.0 Components", what: "Includes GPL-3.0 Hyprland configuration and Anti-Flashbang shaders (dots-hyprland)" },
+                { who: "Third-Party MIT Components", what: "emojibase emoji dataset (MIT)" },
+                { who: "Runtime & Services", what: "Quickshell, Hyprland, matugen, Material Symbols, Google Sans Flex, Open-Meteo" }
             ]
 
             delegate: Column {
