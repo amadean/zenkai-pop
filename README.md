@@ -150,7 +150,7 @@ The portals are what make screen sharing work in Discord, browsers and OBS.
 <summary><b>Optional</b> (<code>--with-optional</code>)</summary>
 <br>
 
-`python-aubio` `songrec` (song recognition), `mpvpaper` (video wallpapers), `nwg-displays`, `hypridle`, `nodejs` `pnpm` (Vencord plugin build), `cloudflare-warp-bin`
+`python-aubio` `songrec` (song recognition), `mpvpaper` (video wallpapers), `libva-utils` (`vainfo` for Intel VA-API detection), `nwg-displays`, `hypridle`, `nodejs` `pnpm` (Vencord plugin build), `cloudflare-warp-bin`
 
 </details>
 
@@ -292,6 +292,15 @@ A plugin is a desktop widget, an entry in the bar with a card under it, or both,
 <!-- /plugin-list -->
 
 Made one? Give its repository the GitHub topic [`sekaipop-plugin`](https://github.com/topics/sekaipop-plugin) and open a pull request adding it to the list above.
+
+### Additional features & settings
+
+- **Effects & reduced-effects mode** (**Settings → Desktop → Low-end mode & Effects**): toggle `UI effects` (`effects.enabled`), `Reduced effects` (`effects.reduced`, also activated automatically by `perf.lowEnd`), and `Animated backdrops` (`effects.ambient`) for GPU-accelerated hover/click feedback and subtle drifting phone backdrops that pause when hidden.
+- **Video wallpaper hardware decode selector** (**Settings → Desktop → Wallpaper → Hardware decode**): pick **Auto**, **Intel VA-API**, or **Software (CPU)** (`wallpaper.hwdec`). Detects `/dev/dri/renderD*` and `vainfo` (`VAEntrypointVLD`) to run `mpvpaper` with `--hwdec=vaapi` on Intel graphics, applies changes live without restarting the shell, and falls back to software decoding with a visible notification and settings notice if VA-API is unavailable or fails. Also available via `qs -c sekaipop ipc call wallpaper hwdec auto|vaapi|software`.
+- **Bar clock seconds** (**Settings → General → Time & alerts → Show seconds in bar**, `bar.clockSeconds`): switches the bar clock between `HH:MM` (1-minute wakeups) and `HH:MM:SS` (1-second updates).
+- **Workspace scroll wrap** (**Settings → Bar → Media, tray & scrolling → Wrap workspace scroll**, `bar.workspaceWrap`): wraps mouse-wheel scrolling between the first and last workspace badge.
+- **Configurable CPU/RAM alert thresholds** (**Settings → Bar → Media, tray & scrolling**, `bar.resourceWarnCpu` / `bar.resourceWarnMem`): highlights the bar resource pill when CPU or memory exceeds your chosen percentage (`0` disables).
+- **Settings backup & restore** (**Settings → General → Shell**): copy your `~/.config/sekaipop/settings.json` overrides to the clipboard or restore validated JSON from the clipboard, or use `qs -c sekaipop ipc call options exportJson` / `importJson`.
 
 <img src="assets/divider.svg" alt="" width="100%">
 
