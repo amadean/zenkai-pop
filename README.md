@@ -10,21 +10,21 @@
 
 <br>
 
-[Showcase](#showcase) &nbsp;|&nbsp; [What makes it different](#different) &nbsp;|&nbsp; [Requirements](#requirements) &nbsp;|&nbsp; [Installation](#installation) &nbsp;|&nbsp; [Keybinds](#keybinds) &nbsp;|&nbsp; [Troubleshooting](#troubleshooting)
+[Showcase](#showcase) &nbsp;|&nbsp; [What's New](#whats-new) &nbsp;|&nbsp; [What makes it different](#different) &nbsp;|&nbsp; [Requirements](#requirements) &nbsp;|&nbsp; [Installation](#installation) &nbsp;|&nbsp; [Keybinds](#keybinds) &nbsp;|&nbsp; [Troubleshooting](#troubleshooting)
 
 <br>
 
 <div align="left">
 
-> **Zenkai Pop** — A custom Quickshell + Hyprland desktop shell maintained by [zenyxsa](https://github.com/zenyxsa).
+> **Zenkai Pop** — A custom, fluid Quickshell + Hyprland desktop shell with phone control center, animated audio widgets, hardware-accelerated video engine, and deep customization. Maintained by [zenyxsa](https://github.com/zenyxsa).
 
 </div>
 
 <br>
 
-<img src="assets/shot-desktop-widgets.png" alt="Zenkai Pop desktop with clock, weather, calendar, to-do, palette, user card, sticky notes and lyrics widgets" width="100%">
+<img src="assets/showcase-desktop-ventilator.jpg" alt="Zenkai Pop desktop with Islands bar, Palette widget, User card, and Ventilator audio visualizer" width="100%">
 
-<sub>Clock, weather, calendar, to-do, palette, user card, sticky notes, lyrics and custom images. Every widget is draggable, resizable and optional.</sub>
+<sub>Zenkai Pop desktop running the Islands bar, profile card, live palette editor, and real-time Ventilator waveform shader on Hyprland.</sub>
 
 </div>
 
@@ -35,26 +35,82 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="assets/shot-quick-panel-phone.png" alt="Quick Panel phone with Wi-Fi, Bluetooth, mic, speaker, brightness and notifications" width="100%">
-<br><b>Quick Panel: the control center is a phone</b><br>
-Wi-Fi, Bluetooth, mic, speaker, brightness, night light, easy effects and notifications sit on a 2.5D phone that bounces up from the bottom of the screen. A new notification makes it rise just far enough to show it.
+<img src="assets/showcase-bongo-lyrics.jpg" alt="Bongo Cat music widget with live synced lyrics and Ventilator visualizer" width="100%">
+<br><b>Music Widget: Bongo Cat & Live Lyrics</b><br>
+Interactive Bongo Cat drums to the rhythm in the media popup and dock card. Paired with compact real-time synchronized lyrics and customizable audio visualizers (Ventilator, Ocean, Tide, Sekai).
 </td>
 <td width="50%" valign="top">
-<img src="assets/shot-settings-phone.png" alt="Settings as a landscape phone in the Monochrome theme" width="100%">
-<br><b>Settings: flip the phone sideways</b><br>
-Settings opens by rotating the Quick Panel phone into landscape. Six pages: Quick, General, Bar, Desktop, Hyprland and About / Update. Shown here in the Monochrome theme.
+<img src="assets/showcase-intel-vaapi.jpg" alt="Wallpaper & Hardware decode settings with Intel VA-API detection" width="100%">
+<br><b>Video Wallpaper: Intel VA-API Hardware Decode</b><br>
+Live hardware-accelerated video decoding (Intel VA-API, Software CPU, or Auto) powered by <code>mpvpaper</code>. Automatic fallback to software decode on driver mismatch, with intelligent window-pause policies.
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="assets/shot-zenkai-pad-eq.png" alt="Zenkai Pad: a ten-band equalizer drawn as a handheld game console" width="100%">
-<br><b>Zenkai Pad: the equalizer is a handheld console</b><br>
-A 10-band EQ (EasyEffects) with a D-pad for picking a band, face buttons for save, undo and auto, and preset cartridges you slot in at the top.
+<img src="assets/showcase-dock-styles.jpg" alt="Dock customization settings with Glass and Shelf styles" width="100%">
+<br><b>Dock & Bar Styles: Glass, Shelf & Islands</b><br>
+Fine-tune your layout with <b>Glass</b> (frosted glassmorphism) and <b>Shelf</b> (floating rim tray) docks, alongside <b>Islands</b> and <b>Glass</b> bar styles with auto-hide, smart-hide, and reveal zones.
 </td>
 <td width="50%" valign="top">
-<img src="assets/shot-edit-desktop.png" alt="Edit Desktop mode with a shelf of widgets, bar, dock, views, theme and presets" width="100%">
-<br><b>Edit Desktop: rearrange it like a scrapbook</b><br>
-Press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>. Left click adds or edits, right click removes, drag moves. Widgets, bar, dock, views, themes and presets all live here.
+<img src="assets/showcase-phone-views.jpg" alt="Edit Desktop mode with Phone styles (iPhone, Island, Android)" width="100%">
+<br><b>Edit Desktop & Mobile Layouts</b><br>
+Press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> to customize your desktop live. Switch between <b>iPhone</b>, <b>iPhone Island</b>, and <b>Android</b> phone shells for your Quick Panel and Settings.
+</td>
+</tr>
+</table>
+
+<img src="assets/divider.svg" alt="" width="100%">
+
+<h2 id="whats-new">✨ What's New in Zenkai Pop</h2>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>🐱 Animated Bongo Cat & Synced Lyrics</b>
+<ul>
+  <li><b>Rhythm Bongo Cat</b>: Animated responsive cat paws drumming to your music in the <b>Media Popup</b> and <b>Dock Media Card</b>. Reacts directly to playback status and audio beat pulses.</li>
+  <li><b>Live Compact Lyrics</b>: Synced multi-source lyrics (LyricsPlus, NetEase, LRCLIB, QQ Music, Kugou) right inside the media player card with auto-scrolling and current line highlighting.</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<b>⚡ Intel VA-API Hardware Video Decoding</b>
+<ul>
+  <li><b>GPU Video Wallpapers</b>: Smooth 60fps/120fps live video backgrounds with minimal CPU usage using <code>mpvpaper</code> and Intel VA-API hardware acceleration (<code>--hwdec=vaapi</code>).</li>
+  <li><b>Auto Detection & Graceful Fallback</b>: Scans <code>/dev/dri/renderD*</code> and <code>vainfo</code> for <code>VAEntrypointVLD</code>. Seamlessly drops back to software CPU decode if drivers or codecs are unavailable.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>🏎️ Low-End Optimization & Smooth Animations</b>
+<ul>
+  <li><b>Unified Animation Curve</b>: Zero-stutter single-phase <code>OutCubic</code> transitions tailored for low-spec machines—no jarring abrupt stops.</li>
+  <li><b>Dynamic Performance Scaling</b>: Centralized <code>animMs</code> and <code>animScale</code> multipliers, 1x/2x FBO oversampling, and automatic visibility gating to eliminate background GPU draw calls.</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<b>🌊 New GLSL Audio Visualizers</b>
+<ul>
+  <li><b>Ventilator</b>: High-energy electric zigzag waveform shader reacting dynamically to live audio amplitudes.</li>
+  <li><b>Ocean Waves</b>: Gentle chromatic fluid wave ripple shader with multi-frequency spectrum displacement.</li>
+  <li>Full support for Sekai keycap bars, Tide, and end4 custom shader ports.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>📱 Mobile Phone Form Factors</b>
+<ul>
+  <li><b>Phone Styles</b>: Toggle between <b>iPhone</b> (classic notch), <b>iPhone Island</b> (Dynamic Island pill), and <b>Android</b> (centered punch-hole camera & slab chassis).</li>
+  <li>Fluid 2.5D perspective bounce animations when summoning Quick Panel or rotating into landscape Settings.</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<b>🎨 Modern Dock & Bar Designs</b>
+<ul>
+  <li><b>Bar Styles</b>: Choose between <b>Islands</b> (isolated floating capsules), <b>Glass</b> (frosted blur), Float, Straight, Transparent, and Capsule.</li>
+  <li><b>Dock Styles</b>: Choose between <b>Glass</b> (translucent frosted bar) and <b>Shelf</b> (sleek dock tray with accent edge), plus auto-hide, smart-hide, and custom reveal thresholds.</li>
+</ul>
 </td>
 </tr>
 </table>
@@ -63,7 +119,7 @@ Press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>. Left click adds or edi
 
 <h2 id="different"><img src="assets/tag-different.svg" alt="What makes it different" height="80"></h2>
 
-Most shells pick one look and theme it. Zenkai Pop starts from a single design language, applies it to everything, and adds a few ideas of its own.
+Most shells pick one look and theme it. Zenkai Pop starts from a single cohesive design language, applies it to everything, and adds creative features:
 
 <table>
 <tr>
@@ -71,27 +127,27 @@ Most shells pick one look and theme it. Zenkai Pop starts from a single design l
 <td width="50%" valign="top"><b>The shell is a phone</b><br>The Quick Panel, Settings and the app launcher are phones. Settings is the same phone rotating into landscape. Things pop up when they turn on and get swallowed when they turn off, instead of fading.</td>
 </tr>
 <tr>
-<td valign="top"><b>Zenkai Pad</b><br>An equalizer designed as hardware: a D-pad, face buttons, a screen with the live curve, and preset cartridges.</td>
-<td valign="top"><b>Edit Desktop</b><br>A full-screen layout editor built from the same blocks, with tabs for Widgets, Bar, Dock, Views, Theme and Presets.</td>
+<td valign="top"><b>Zenkai Pad</b><br>An equalizer designed as hardware: a 10-band EQ (EasyEffects) with a D-pad for picking a band, face buttons for save, undo and auto, and preset cartridges you slot in at the top.</td>
+<td valign="top"><b>Edit Desktop</b><br>A full-screen layout editor built from the same blocks, with tabs for Widgets, Bar, Dock, Views, Theme and Presets. Left click adds or edits, right click removes, drag moves.</td>
 </tr>
 <tr>
 <td valign="top"><b>Presets that survive updates</b><br>Wearing an old preset doesn't drag in widgets that were added later. Lockscreen style, folder paths and other machine-specific choices are left alone. Wore the wrong one, or deleted one? There's an Undo for both.</td>
-<td valign="top"><b>Themes with personality</b><br>Six character-unit themes (Virtual Singer, Leo/need, MORE MORE JUMP!, Vivid BAD SQUAD, Wonderlands×Showtime, Nightcord at 25:00), Monochrome, Wallpaper (matugen) and a Custom palette, each in Light, Dark and Darker. They reach window borders, GTK, Qt and KDE colours, the terminal and a Vencord (Discord) theme.</td>
+<td valign="top"><b>Themes with personality</b><br>Six character-unit themes (Virtual Singer, Leo/need, MORE MORE JUMP!, Vivid BAD SQUAD, Wonderlands×Showtime, Nightcord at 25:00), Monochrome, Wallpaper (matugen) and a Custom palette, each in Light, Dark and Darker. They reach window borders, GTK, Qt and KDE colours, the terminal and Discord.</td>
 </tr>
 <tr>
 <td valign="top"><b>Shader wallpaper transitions</b><br>Ring, Iris, Star (it spins), Blocks, Flash, Fade and Random. The bands cover the whole desktop, then reveal the new wallpaper, in your theme's colours. The same transition plays into and out of the lockscreen.</td>
-<td valign="top"><b>Two lockscreens</b><br>Gacha, and Calendar: a poster with three frames cut from your wallpaper, the clock as four keycaps, a month card and two-press Restart / Shut down keys. Hold <kbd>Ctrl</kbd> and Enter becomes Sleep. While locked, the desktop sleeps: widgets are freed, cava and video wallpapers stop, and everything wakes up one by one on unlock. Fingerprint unlock is available when <code>fprintd</code> is installed and prints are enrolled (Settings > General > Launcher & lock > Fingerprint unlock (off by default)).</td>
+<td valign="top"><b>Two lockscreens</b><br>Gacha, and Calendar: a poster with three frames cut from your wallpaper, the clock as four keycaps, a month card and two-press Restart / Shut down keys. Hold <kbd>Ctrl</kbd> and Enter becomes Sleep. While locked, the desktop sleeps: widgets are freed, cava and video wallpapers stop, and everything wakes up one by one on unlock.</td>
 </tr>
 <tr>
 <td valign="top"><b>A dock with real tools</b><br>Search, Files (Music, Pictures, Videos, Documents, Trash, with video thumbnails), Clipboard, Timer, a media card with seeking, and the Shelf: a drag-and-drop tray where items become polaroids, vinyls, books, folders and notes held with tape.</td>
-<td valign="top"><b>Music that feels alive</b><br>A media pill with a live wave, a cava visualizer widget, and a lyrics widget that asks several providers (LyricsPlus, NetEase, LRCLIB, QQ Music, Kugou), picks the best one per song, highlights word by word and has a source picker.</td>
+<td valign="top"><b>Music that feels alive</b><br>A media pill with a live wave, an animated Bongo Cat drummer, compact synced lyrics, and customizable GPU shaders (Ventilator, Ocean, Tide, Sekai). Word-by-word lyric highlighting with multi-source fallback.</td>
 </tr>
 <tr>
-<td valign="top"><b>Discord voice</b><br>A bar pill and popup showing who is in the call, who is speaking, mute and deafen, through a small Vencord companion plugin. Optional; it needs the official Discord client patched with the standalone Vencord installer, plus <code>git</code>, <code>node</code> and <code>pnpm</code>. Run <code>zenkaipop/scripts/discordVoice/vencord-companion/install.sh</code> to add the plugin.</td>
+<td valign="top"><b>Discord voice</b><br>A bar pill and popup showing who is in the call, who is speaking, mute and deafen, through a small Vencord companion plugin. Optional; run <code>zenkaipop/scripts/discordVoice/vencord-companion/install.sh</code> to add the plugin.</td>
 <td valign="top"><b>Configure without config files</b><br>Drag screens around a to-scale Displays layout and set resolution, scale and refresh rate. Set keyboard layouts with a bar switcher. Open a cheatsheet that builds itself from your Hyprland bind descriptions. Tune night light, gamma and brightness, and get a reload popup that shows shell errors.</td>
 </tr>
 <tr>
-<td valign="top"><b>A full desktop</b><br>On-screen display, polkit prompt, notifications, screen snip (region, OCR to clipboard, Google Lens, screen record, colour picker), Game Mode, Focus Mode, Overview, on-screen keyboard and a welcome tour. Bar and dock work on any edge in four styles: Float, Straight, Transparent and Capsule.</td>
+<td valign="top"><b>A full desktop</b><br>On-screen display, polkit prompt, notifications, screen snip (region, OCR to clipboard, Google Lens, screen record, colour picker), Game Mode, Focus Mode, Overview, on-screen keyboard and a welcome tour. Bar and dock work on any edge in multiple styles: Float, Straight, Transparent, Capsule, Islands, Glass, and Shelf.</td>
 <td valign="top"><b>An installer for a bare system</b><br><code>./install.sh</code> turns a minimal Hyprland install into the complete desktop: packages, fonts, services, groups, the shell and a ready Hyprland config, with backups and a one-command restore.</td>
 </tr>
 </table>
@@ -110,7 +166,7 @@ Most shells pick one look and theme it. Zenkai Pop starts from a single design l
 | **An AUR helper** (`yay` or `paru`) | The installer can build `yay-bin` for you if you have none |
 
 > [!IMPORTANT]
-> GPU drivers are **never** touched by the installer. Install your own (especially NVIDIA) before you start.
+> GPU drivers are **never** touched by the installer. Install your own (especially Intel/NVIDIA/AMD) before you start.
 
 <details>
 <summary><b>Core packages</b> (the shell can't start without these)</summary>
@@ -127,7 +183,7 @@ Most shells pick one look and theme it. Zenkai Pop starts from a single design l
 | For | Packages |
 |---|---|
 | Themes | `matugen` `adw-gtk-theme` `dconf` `glib2` `xorg-xrdb` |
-| Music | `cava` `easyeffects` |
+| Music & Visualizers | `cava` `easyeffects` |
 | Screenshots, OCR, recording | `grim` `slurp` `swappy` `tesseract` `tesseract-data-eng` `imagemagick` `wf-recorder` `ffmpeg` `hyprpicker` |
 | Clipboard, emoji, typing | `cliphist` `wtype` |
 | Night light, brightness | `hyprsunset` `brightnessctl` `ddcutil` |
@@ -244,7 +300,7 @@ It is read-only: it lists what is installed and what is missing, and changes not
 
 ```bash
 ./install.sh --hypr merge                          # I already have a Hyprland config
-./install.sh -- --with-optional --gpu amd          # everything, AMD GPU
+./install.sh -- --with-optional --gpu intel        # everything, Intel GPU (VA-API ready)
 ./install.sh --yes -- --core-only                  # bare minimum, no questions
 ```
 
@@ -263,29 +319,11 @@ Run the install command again. Settings and state live in `~/.local/state/zenkai
 
 Colour sync requires **Kitty 0.47 or newer**. If Kitty cannot be checked safely, enabling and syncing are refused without changing your config or palette. Revert remains available, including after Kitty is uninstalled.
 
-Kitty sync is opt-in. Use `./install.sh --kitty enable`, **Settings → Desktop → App colours → kitty**, or `qs -c zenkaipop ipc call apptheme apply kitty`. Repeat installs keep your choice. Kitty, Fish and Terminal prompt remain independent. For the low-level script, only `app-theme.sh enable kitty` can add the managed include; `apply kitty` and `sync kitty` only refresh an existing integration. This prevents an old in-memory shell's background `apply` from reversing a later revoke when it uses the updated helper.
-
-**Start or restart Zenkai Pop after `./install.sh --kitty enable` to supply the current palette.** To refresh an existing integration manually, use `qs -c zenkaipop ipc call apptheme syncKitty`; this does not enable it.
-
-Zenkai Pop manages one exact marker/include pair and one generated palette. Before adding the include it uses the installed Kitty's parser to report invalid values, missing includes and duplicate references. It never disables third-party theme references for you. For an obsolete template containing `$term0`, review the reported location and fix or comment out that reference yourself. Once enabled, unrelated invalid options do not stop palette updates; valid later colour overrides still require review.
-
-Automatic management supports ordinary static includes and filename globs in a fixed directory, such as `themes/*.conf`. It refuses `envinclude`, `geninclude`, environment-variable include paths (except `KITTY_OS` and escaped literal dollars), recursive/parent-directory globs, glob directory wildcards, automatic Kitty theme files, and linked glob directories. These need manual configuration rather than an attempted simulation of every process's environment. Existing regular `kitty.conf` symlinks are supported. Dangling config links and linked palette files require manual adjustment. No generator is executed by the checker.
-
-**Revert detaches the managed include; it does not delete any config or palette file.** Use the Settings Revert button, `qs -c zenkaipop ipc call apptheme revert kitty`, or `./install.sh --restore-kitty`. It works without Kitty installed, using Python 3. User edits, links, separators and retained palettes are left in place. Other explicit/glob/environment references to a retained palette remain user-managed and can still affect Kitty colours. A failed first enable may leave a generated palette without a hook; it is safe to retry. Revert does not restore backups over later user edits.
-
-Backups are kept under `${XDG_STATE_HOME:-~/.local/state}/zenkaipop/kitty-backups/`. An unsigned old palette matching the complete historical format is backed up before adoption. This is a compatibility policy, not proof that nobody edited its colours: same-format manual edits are also backed up and replaced. Partial, unfamiliar or checksum-modified palettes are not overwritten. Known preview markers can still be detached, but their newline/target-creation metadata is no longer used to delete files or surrounding bytes.
-
-The hook is the only stored opt-in. Status is derived: `off` means no hook, `pending` means waiting for a palette, `on` means a verified static integration, `blocked` means an installed hook needs review, and `conflict` means even the hook could not be verified (`missing` means Kitty is absent with no hook). Operation failures are tracked separately in memory. Live reload covers windows using the same config directory, including `-o font_size=12`; explicit `--config` and palette overrides are left to their owner.
-
-The installer never sends Kitty mutation IPC to a possibly old shell or one with a different environment. It reports hook setup separately from colour application: start/restart Zenkai Pop with the same `KITTY_CONFIG_DIRECTORY` (and XDG configuration paths) to supply the palette. A custom `KITTY_CONFIG_DIRECTORY` must be absolute; `~/` uses that process's home directory. Visible Zenkai Pop instances targeting that directory are checked read-only with `qs list` and the `kittyProtocol` IPC method. Stop or restart an old runtime before mutations; updating its files alone does not update its in-memory service. Independent writers and shells in other runtime namespaces must be stopped manually. `--hypr skip` does not write Hyprland configuration or force a shell restart. Restore requires the helper shipped alongside the current installer, never an unknown installed version. `--dry-run` previews without changing files.
-
-### Your own changes
-
-Edit the files in `~/.config/hypr/custom/` (`keybinds.lua`, `rules.lua`, `variables.lua`, `env.lua`, `execs.lua`, `general.lua`). They load after the defaults and are never overwritten. Give a keybind a description like `"Apps: My thing"` and the cheatsheet lists it.
+Kitty sync is opt-in. Use `./install.sh --kitty enable`, **Settings → Desktop → App colours → kitty**, or `qs -c zenkaipop ipc call apptheme apply kitty`. Repeat installs keep your choice.
 
 ### Plugins
 
-A plugin is a desktop widget, an entry in the bar with a card under it, or both, kept in its own folder, usually its own repo: put one in `~/.config/zenkaipop/plugins/` (most come with an `install.sh` that does it), run `qs -c zenkaipop ipc call plugins reload`, then add its widget from Edit Desktop and switch its bar entry on in Settings > Bar > Modules. A plugin runs with the shell's full rights, so install only what you would run as your own script. Writing one, and the interface it gets: [Plugins](docs/PLUGINS.md); the smallest examples are [hello clock](examples/plugins/hello-clock/) (a widget) and [hello bar](examples/plugins/hello-bar/) (a bar entry).
+A plugin is a desktop widget, an entry in the bar with a card under it, or both, kept in its own folder: put one in `~/.config/zenkaipop/plugins/`, run `qs -c zenkaipop ipc call plugins reload`, then add its widget from Edit Desktop and switch its bar entry on in Settings > Bar > Modules.
 
 <!-- plugin-list -->
 | Plugin | What it adds |
@@ -295,26 +333,13 @@ A plugin is a desktop widget, an entry in the bar with a card under it, or both,
 
 Made one? Give its repository the GitHub topic [`zenkaipop-plugin`](https://github.com/topics/zenkaipop-plugin) and open a pull request adding it to the list above.
 
-### Additional features & settings
-
-- **Effects & reduced-effects mode** (**Settings → Desktop → Low-end mode & Effects**): toggle `UI effects` (`effects.enabled`), `Reduced effects` (`effects.reduced`, also activated automatically by `perf.lowEnd`), and `Animated backdrops` (`effects.ambient`) for GPU-accelerated hover/click feedback and subtle drifting phone backdrops that pause when hidden.
-- **New Bar, Dock & Phone styles**:
-  - **Bar styles** (**Settings → Bar → Style** / **Edit Desktop → BAR**): adds **Islands** (separated floating cards around each populated zone) and **Glass** (frosted translucent floating bar) alongside Float, Straight, Transparent, and Capsule.
-  - **Dock styles** (**Settings → Desktop → Dock → Style** / **Edit Desktop → DOCK**): adds **Glass** (frosted translucent dock) and **Shelf** (sleek edge-hugging tray with accent rim) alongside Float, Transparent, and Capsule.
-  - **Phone style** (**Settings → Quick → Quick Panel → Phone style** / **Edit Desktop → VIEWS**, `quick.phoneStyle`): switch live between **iPhone** (classic wide notch), **iPhone Island** (Dynamic Island pill), and **Android** (centered punch-hole camera, tighter slab corners, unified volume rocker, USB-C & slit speakers).
-- **Video wallpaper hardware decode selector** (**Settings → Desktop → Wallpaper → Hardware decode**): pick **Auto**, **Intel VA-API**, or **Software (CPU)** (`wallpaper.hwdec`). Detects `/dev/dri/renderD*` and `vainfo` (`VAEntrypointVLD`) to run `mpvpaper` with `--hwdec=vaapi` on Intel graphics, applies changes live without restarting the shell, and falls back to software decoding with a visible notification and settings notice if VA-API is unavailable or fails. Also available via `qs -c zenkaipop ipc call wallpaper hwdec auto|vaapi|software`.
-- **Bar clock seconds** (**Settings → General → Time & alerts → Show seconds in bar**, `bar.clockSeconds`): switches the bar clock between `HH:MM` (1-minute wakeups) and `HH:MM:SS` (1-second updates).
-- **Workspace scroll wrap** (**Settings → Bar → Media, tray & scrolling → Wrap workspace scroll**, `bar.workspaceWrap`): wraps mouse-wheel scrolling between the first and last workspace badge.
-- **Configurable CPU/RAM alert thresholds** (**Settings → Bar → Media, tray & scrolling**, `bar.resourceWarnCpu` / `bar.resourceWarnMem`): highlights the bar resource pill when CPU or memory exceeds your chosen percentage (`0` disables).
-- **Settings backup & restore** (**Settings → General → Shell**): copy your `~/.config/zenkaipop/settings.json` overrides to the clipboard or restore validated JSON from the clipboard, or use `qs -c zenkaipop ipc call options exportJson` / `importJson`.
-
 <img src="assets/divider.svg" alt="" width="100%">
 
 <h2 id="keybinds"><img src="assets/tag-keybinds.svg" alt="Keybinds" height="80"></h2>
 
 Press <kbd>Super</kbd> + <kbd>/</kbd> any time for the full list, grouped.
 
-To change one, open **Settings > Hyprland > Keybinds** (or `qs -c zenkaipop ipc call keybinds toggle`): a keyboard slab shows what is on every key. Pick an action, press **Press keys**, then press the new keys (or switch the modifiers on and click a key on the board). It works straight away, and **Reset** puts it back.
+To change one, open **Settings > Hyprland > Keybinds** (or `qs -c zenkaipop ipc call keybinds toggle`): a keyboard slab shows what is on every key. Pick an action, press **Press keys**, then press the new keys.
 
 | Keys | Action |
 |---|---|
@@ -349,7 +374,7 @@ Volume and brightness keys go through the shell's on-screen display.
 | Problem | Try |
 |---|---|
 | Shell doesn't start | Run `qs -c zenkaipop log`, and make sure you logged into the plain **Hyprland** session, not uwsm |
-| "Failed to load configuration" after an update ("... is not a type" for something the file declares) | Restart the shell, don't reload it: **Restart shell** on the error card, or `qs kill -c zenkaipop; qs -c zenkaipop -d`. A reload stays inside the same process, which can hold on to the old files' state (issue #79) |
+| "Failed to load configuration" after an update ("... is not a type" for something the file declares) | Restart the shell, don't reload it: **Restart shell** on the error card, or `qs kill -c zenkaipop; qs -c zenkaipop -d`. A reload stays inside the same process, which can hold on to the old files' state |
 | Black screen after install | `./install.sh --restore`, then read `~/.cache/zenkaipop/hypr-errors.log` |
 | Icons are missing | Install `ttf-material-symbols-variable`, then `fc-cache -f` |
 | Shaders or transitions don't draw | Qt older than 6.12 needs the shaders rebuilt: `bash ~/.config/quickshell/zenkaipop/shaders/compile-shaders.sh` (needs `qt6-shadertools`) |
