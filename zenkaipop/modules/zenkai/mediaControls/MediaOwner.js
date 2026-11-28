@@ -111,7 +111,15 @@ function isMusicApp(p) {
     if (!p)
         return false
     const idStr = (String(p.desktopEntry || "") + " " + String(p.identity || "") + " " + String(p.dbusName || "")).toLowerCase()
-    return /spotify|swiftify|ncspot|rhythmbox|clementine|strawberry|elisa|amberol|lollypop|deadbeef|audacious|qmmp|mpd|tidal|youtube-music|ytm|feishin|supersonic|harmonoid/.test(idStr)
+    if (/spotify|swiftify|ncspot|spotifyd|librespot|spotify_player|spotube|psst|rhythmbox|clementine|strawberry|elisa|amberol|lollypop|deadbeef|audacious|qmmp|mpd|tidal|youtube-music|ytm|feishin|supersonic|harmonoid/.test(idStr))
+        return true
+    const md = p.metadata
+    if (md) {
+        const urls = (String(md["xesam:url"] || "") + " " + String(md["mpris:artUrl"] || "") + " " + String(md["mpris:trackid"] || "")).toLowerCase()
+        if (/open\.spotify\.com|i\.scdn\.co|spotify:track:|\/com\/spotify\/track\//.test(urls))
+            return true
+    }
+    return false
 }
 
 function shouldClaimOnEvent(modelData, lastStarted, playingState, fromPlayToggle, wallpaperPaths, wallpaperFolder) {

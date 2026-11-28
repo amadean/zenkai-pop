@@ -82,8 +82,9 @@ const chromiumPaused = { dbusName: "org.mpris.MediaPlayer2.chromium.instance1", 
 const spotifyPlaying = { dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "Track 2", playbackState: P_PLAY, metadata: {} }
 const spotifyPaused = { dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "Track 2", playbackState: P_PAUSE, metadata: {} }
 const swiftifyPlaying = { dbusName: "org.mpris.MediaPlayer2.swiftify", identity: "Swiftify", trackTitle: "Track 2", playbackState: P_PLAY, metadata: {} }
+const chromiumSpotifyWeb = { dbusName: "org.mpris.MediaPlayer2.chromium.instance2", identity: "Chromium", trackTitle: "Track 3", playbackState: P_PLAY, metadata: { "xesam:url": "https://open.spotify.com/track/abc" } }
 
-ok(Owner.isMusicApp(spotifyPlaying) && Owner.isMusicApp(swiftifyPlaying) && !Owner.isMusicApp(chromiumPlaying), "identifies music apps vs Chromium")
+ok(Owner.isMusicApp(spotifyPlaying) && Owner.isMusicApp(swiftifyPlaying) && Owner.isMusicApp(chromiumSpotifyWeb) && !Owner.isMusicApp(chromiumPlaying), "identifies music apps & Spotify Web vs generic Chromium")
 eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPlaying], null, P_PLAY, wpList, wpFolder), spotifyPlaying, "prefers Spotify over Chromium when both playing on start")
 eq(Owner.selectFeaturedPlayer([chromiumPaused, swiftifyPlaying], chromiumPaused, P_PLAY, wpList, wpFolder), swiftifyPlaying, "does not let paused Chromium hold widget while Swiftify is playing")
 eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPaused], spotifyPaused, P_PLAY, wpList, wpFolder), spotifyPaused, "keeps paused Spotify when background Chromium plays")
