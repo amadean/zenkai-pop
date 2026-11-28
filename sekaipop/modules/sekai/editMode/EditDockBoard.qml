@@ -29,7 +29,9 @@ Item {
     readonly property var styleOptions: [
         { id: "float", label: "Float" },
         { id: "transparent", label: "Transparent" },
-        { id: "capsule", label: "Capsule" }
+        { id: "capsule", label: "Capsule" },
+        { id: "glass", label: "Glass" },
+        { id: "shelf", label: "Shelf" }
     ]
 
     readonly property var positionOptions: [

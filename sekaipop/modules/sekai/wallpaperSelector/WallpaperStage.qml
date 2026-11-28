@@ -34,7 +34,7 @@ Item {
     // ===== the phone itself =====
     property real faceWidth: 1440
     property real faceHeight: 760
-    property real cornerRadius: 92
+    readonly property real cornerRadius: phone.cornerRadius
     property real thickness: 135
 
     // Flat: 2D. (The launcher phone's own pose is what the turn starts from.)
@@ -133,7 +133,6 @@ Item {
             landscape: true
             faceWidth: root.faceWidth
             faceHeight: root.faceHeight
-            cornerRadius: root.cornerRadius
             thickness: root.thickness
             perspective: root.perspective
             yaw: root.yaw

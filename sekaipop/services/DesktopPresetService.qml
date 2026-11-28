@@ -167,6 +167,7 @@ Singleton {
         "panel.hotPeek",
         "panel.typeToSearch",
         "quick.flat",
+        "quick.phoneStyle",
         "quick.phoneShadow",
         "tray.scroll",
         "discord.leftClick",

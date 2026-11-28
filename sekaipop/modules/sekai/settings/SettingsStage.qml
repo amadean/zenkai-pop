@@ -67,7 +67,7 @@ Item {
     // ===== the phone itself =====
     property real faceWidth: 1440
     property real faceHeight: 760
-    property real cornerRadius: 92
+    readonly property real cornerRadius: phone.cornerRadius
 
     // How thick the body is. The Quick Panel's is 92 on a phone 654 wide (14%
     // of its width); this phone is more than twice as wide, so the same chunky
@@ -303,7 +303,6 @@ Item {
             landscape: true
             faceWidth: root.faceWidth
             faceHeight: root.faceHeight
-            cornerRadius: root.cornerRadius
             thickness: root.thickness
             perspective: root.perspective
             yaw: root.yaw

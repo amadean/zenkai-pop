@@ -63,7 +63,9 @@ SettingsPage {
                 { id: "float", label: "Float", edge: "top", variant: "float" },
                 { id: "straight", label: "Straight", edge: "top", variant: "straight" },
                 { id: "transparent", label: "Transparent", edge: "top", variant: "transparent" },
-                { id: "capsule", label: "Capsule", edge: "top", variant: "capsule" }
+                { id: "capsule", label: "Capsule", edge: "top", variant: "capsule" },
+                { id: "islands", label: "Islands", edge: "top", variant: "islands" },
+                { id: "glass", label: "Glass", edge: "top", variant: "glass" }
             ]
             onPicked: id => BarStyleService.setStyle(id)
         }

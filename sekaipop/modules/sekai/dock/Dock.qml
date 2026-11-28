@@ -92,11 +92,11 @@ PanelWindow {
     //   float        the rounded, outlined pill (what it always was)
     //   transparent  no background at all: the keys sit straight on the wallpaper
     //   capsule      a fully rounded body in a thin rim, like the Capsule bar
-    // Only the pill's background changes; its size, and so every place and hit
-    // area worked out from it, stays the same in all three.
+    //   glass        a frosted translucent dock with a luminous highlight border
+    //   shelf        a sleek edge-attached tray with a thin accent lip
     readonly property string look: {
         const v = SettingsService.get("dock.style")
-        return (v === "transparent" || v === "capsule") ? v : "float"
+        return (v === "transparent" || v === "capsule" || v === "glass" || v === "shelf") ? v : "float"
     }
     // In Capsule the keys are drawn to match the Capsule bar too: each one a flat round
     // chip with a thin ring in the bar's rim colour (no navy outline, no hard shadow), lit
@@ -1819,22 +1819,27 @@ PanelWindow {
                 // the Capsule bar's colours: Pill's `capRim` look, with a rim as
                 // thick as the bar's.
                 cornerRadius: dockWindow.look === "capsule"
-                    ? Math.min(dockPill.capWidth, dockPill.capHeight) / 2 : mt.radiusOuter
+                    ? Math.min(dockPill.capWidth, dockPill.capHeight) / 2
+                    : (dockWindow.look === "glass" ? mt.radiusOuter + 6
+                    : (dockWindow.look === "shelf" ? 16 : mt.radiusOuter))
                 // Transparent: no background, only the keys.
                 bare: dockWindow.look === "transparent"
+                flat: dockWindow.look === "glass" || dockWindow.look === "shelf"
                 capRim: dockWindow.look === "capsule"
-                borderWidth: dockWindow.look === "capsule" ? mt.capRimWidth : mt.borderWidth
-                // Same navy-outline / pale-ring / white-fill construction as the
-                // bar's own background (Status_Bar.qml's bgShadow/bgFace/bgFill),
-                // just going through Pill's built-in ring. Pill's `ringWidth` is
-                // measured from the cap's outer edge (where the navy border sits),
-                // while Theme.outerRingWidth is the bar's *visible band* beyond that
-                // border — so it takes borderWidth on top to land on the same band.
+                borderWidth: dockWindow.look === "capsule" ? mt.capRimWidth
+                    : (dockWindow.look === "glass" ? 2 : mt.borderWidth)
                 ringWidth: dockWindow.look === "capsule" ? mt.capRimWidth
-                    : mt.borderWidth + mt.outerRingWidth
-                ringColorTop: mt.surfaceRing
-                ringColorBottom: mt.surfaceRing
-                fillColor: mt.surface
+                    : (dockWindow.look === "glass" ? 3
+                    : (dockWindow.look === "shelf" ? mt.borderWidth + 2 : mt.borderWidth + mt.outerRingWidth))
+                ringColorTop: dockWindow.look === "glass"
+                    ? Qt.rgba(1, 1, 1, mt.dark ? 0.24 : 0.7)
+                    : (dockWindow.look === "shelf" ? mt.accentMint : mt.surfaceRing)
+                ringColorBottom: dockWindow.look === "glass"
+                    ? Qt.rgba(mt.accentCyan.r, mt.accentCyan.g, mt.accentCyan.b, 0.28)
+                    : (dockWindow.look === "shelf" ? mt.accentCyan : mt.surfaceRing)
+                fillColor: dockWindow.look === "glass"
+                    ? Qt.rgba(mt.surface.r, mt.surface.g, mt.surface.b, mt.dark ? 0.62 : 0.72)
+                    : (dockWindow.look === "shelf" ? (mt.dark ? Qt.darker(mt.surface, 1.12) : mt.pSurfaceDivider) : mt.surface)
 
                 // The row: every item placed by `rowPos` along it (this file does
                 // the layout, see the header).

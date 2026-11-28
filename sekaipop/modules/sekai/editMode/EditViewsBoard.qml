@@ -26,6 +26,12 @@ Item {
         { id: "flat", label: "2D", icon: "crop_portrait" }
     ]
 
+    readonly property var phoneStyleOptions: [
+        { id: "iphone", label: "iPhone", icon: "phone_iphone" },
+        { id: "island", label: "iPhone Island", icon: "smartphone" },
+        { id: "android", label: "Android", icon: "android" }
+    ]
+
     readonly property var styleOptions: [
         { id: "board", label: "Film strip", icon: "dashboard" },
         { id: "scroll", label: "Scroll (niri)", icon: "view_column" }
@@ -39,9 +45,11 @@ Item {
 
     readonly property bool scroll: SettingsService.get("overview.style") === "scroll"
     readonly property string phoneNow: SettingsService.flag("quick.flat") ? "flat" : "tilted"
+    readonly property string phoneStyleNow: SettingsService.get("quick.phoneStyle")
     readonly property int count: Math.max(1, Math.min(10, Math.round(Number(SettingsService.get("overview.workspaces")) || 5)))
 
     property string phoneHover: ""
+    property string phoneStyleHover: ""
     property string styleHover: ""
     property string positionHover: ""
 
@@ -99,6 +107,38 @@ Item {
                                 root.phoneHover = modelData.id
                             else if (root.phoneHover === modelData.id)
                                 root.phoneHover = ""
+                        }
+                    }
+                }
+            }
+        }
+
+        Column {
+            spacing: 9
+
+            EditPickHead {
+                title: "PHONE STYLE"
+                value: root.labelFor(root.phoneStyleOptions,
+                    root.phoneStyleHover !== "" ? root.phoneStyleHover : root.phoneStyleNow)
+            }
+
+            Row {
+                spacing: 8
+
+                Repeater {
+                    model: root.phoneStyleOptions
+
+                    EditPickKey {
+                        required property var modelData
+
+                        icon: modelData.icon
+                        on: root.phoneStyleNow === modelData.id
+                        onPicked: SettingsService.set("quick.phoneStyle", modelData.id)
+                        onHoveredChanged: {
+                            if (hovered)
+                                root.phoneStyleHover = modelData.id
+                            else if (root.phoneStyleHover === modelData.id)
+                                root.phoneStyleHover = ""
                         }
                     }
                 }

@@ -345,7 +345,9 @@ Item {
         { id: "float", label: "Float", variant: "float" },
         { id: "straight", label: "Straight", variant: "straight" },
         { id: "transparent", label: "Transparent", variant: "transparent" },
-        { id: "capsule", label: "Capsule", variant: "capsule" }
+        { id: "capsule", label: "Capsule", variant: "capsule" },
+        { id: "islands", label: "Islands", variant: "islands" },
+        { id: "glass", label: "Glass", variant: "glass" }
     ]
 
     readonly property var positionOptions: [

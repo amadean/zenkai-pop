@@ -64,6 +64,18 @@ SettingsPage {
             onPicked: id => SettingsService.set("quick.flat", id === "flat")
         }
 
+        SettingChoice {
+            label: "Phone style"
+            sublabel: "Hardware silhouette: iPhone notch, Dynamic Island, or Android punch-hole"
+            current: SettingsService.get("quick.phoneStyle")
+            options: [
+                { id: "iphone", label: "iPhone", icon: "phone_iphone" },
+                { id: "island", label: "iPhone Island", icon: "smartphone" },
+                { id: "android", label: "Android", icon: "android" }
+            ]
+            onPicked: id => SettingsService.set("quick.phoneStyle", id)
+        }
+
         SettingToggle {
             icon: "blur_on"
             label: "Phone shadow"
@@ -148,7 +160,9 @@ SettingsPage {
                 { id: "float", label: "Float", edge: "top", variant: "float" },
                 { id: "straight", label: "Straight", edge: "top", variant: "straight" },
                 { id: "transparent", label: "Transparent", edge: "top", variant: "transparent" },
-                { id: "capsule", label: "Capsule", edge: "top", variant: "capsule" }
+                { id: "capsule", label: "Capsule", edge: "top", variant: "capsule" },
+                { id: "islands", label: "Islands", edge: "top", variant: "islands" },
+                { id: "glass", label: "Glass", edge: "top", variant: "glass" }
             ]
             onPicked: id => BarStyleService.setStyle(id)
         }

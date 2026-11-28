@@ -267,20 +267,18 @@ Item {
 
     // The bar's look (BarStyleService.qml, fed by Bar.qml):
     //   0 Float        rounded, outlined, inset from the screen edges
-    //                  (Bar.qml insets this whole item by Theme.barFloatInset)
-    //   1 Straight     no rounding, and the outline/ring are pushed past
-    //                  both screen edges so only the top and bottom show
+    //   1 Straight     no rounding, edge to edge
     //   2 Transparent  no bar background at all, just the pills
-    //   3 Capsule      a slim fully rounded bar; the workspaces become ringed
-    //                  dots and every other pill a flat chip (Pill.qml, MaterialIcon.qml
-    //                  and WorkspaceBadges.qml redraw themselves, see Theme.capsuleFor).
-    //                  On a standing bar the same bar is drawn upright, its chips stacked
-    //                  (Theme.capVChip wide, see Pill.capsuleV).
+    //   3 Capsule      slim fully rounded bar with ringed dots and flat chips
+    //   4 Islands      separated floating island cards around each active zone
+    //   5 Glass        translucent frosted floating bar with a luminous rim
     property int barStyle: 0
 
     // The Capsule style is up. `capsuleBar` is the name those widgets look for
     // up the tree (Theme.capsuleFor).
     readonly property bool capsule: status_Bar.barStyle === 3
+    readonly property bool islands: status_Bar.barStyle === 4
+    readonly property bool glass: status_Bar.barStyle === 5
     readonly property bool capsuleBar: status_Bar.capsule
     // ...standing on the left / right edge (Pill.capsuleV asks for this).
     readonly property bool capsuleVertical: status_Bar.capsule && status_Bar.vertical
@@ -513,11 +511,11 @@ Item {
     }
 
     // The whole bar background (shadow + face + fill) as one layer, so
-    // Transparent can fade it out and leave only the pills.
+    // Transparent / Capsule / Islands / Glass swap cleanly.
     Item {
         id: bgLayer
         anchors.fill: parent
-        opacity: (status_Bar.barStyle === 2 || status_Bar.capsule) ? 0 : 1
+        opacity: (status_Bar.barStyle === 2 || status_Bar.capsule || status_Bar.islands || status_Bar.glass) ? 0 : 1
         visible: opacity > 0
 
         Behavior on opacity {
@@ -604,6 +602,82 @@ Item {
             antialiasing: true
         }
     }
+
+    // The Glass bar: translucent frosted floating container with a subtle highlight rim.
+    Item {
+        id: glassLayer
+        anchors.fill: parent
+        opacity: status_Bar.glass ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: status_Bar.vertical ? 0 : 1
+            anchors.bottomMargin: status_Bar.vertical ? 0 : mt.shadowOffset
+            radius: mt.radiusOuter + 4
+            color: Qt.rgba(mt.surface.r, mt.surface.g, mt.surface.b, mt.dark ? 0.62 : 0.72)
+            border.width: 2
+            border.color: Qt.rgba(1, 1, 1, mt.dark ? 0.20 : 0.65)
+            antialiasing: true
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: Math.max(0, parent.radius - 2)
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(mt.accentCyan.r, mt.accentCyan.g, mt.accentCyan.b, mt.dark ? 0.28 : 0.22)
+                antialiasing: true
+            }
+        }
+    }
+
+    // The Islands bar: separate rounded cards around each active zone (left, center, right).
+    component BarIslandCard: Item {
+        required property Item group
+        visible: status_Bar.islands && group.visible && group.width > 1 && group.height > 1
+        readonly property real padX: status_Bar.vertical ? 5 : 10
+        readonly property real padY: status_Bar.vertical ? 10 : 4
+        x: content.x + group.x - padX
+        y: content.y + group.y - padY - (status_Bar.vertical ? 0 : 1)
+        width: group.width + padX * 2
+        height: group.height + padY * 2 + (status_Bar.vertical ? 0 : mt.shadowOffset)
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: mt.shadowOffset
+            radius: mt.radiusOuter
+            color: mt.lineShadow
+            antialiasing: true
+        }
+
+        Rectangle {
+            id: islFace
+            anchors.fill: parent
+            anchors.bottomMargin: mt.shadowOffset
+            radius: mt.radiusOuter
+            color: status_Bar.bgRingColor
+            border.width: mt.borderWidth
+            border.color: mt.line
+            antialiasing: true
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: mt.borderWidth + 4
+                radius: Math.max(0, islFace.radius - mt.borderWidth - 4)
+                color: mt.surface
+                antialiasing: true
+            }
+        }
+    }
+
+    BarIslandCard { group: leftGroup }
+    BarIslandCard { group: centerGroup }
+    BarIslandCard { group: rightGroup }
 
     Item {
         id: content

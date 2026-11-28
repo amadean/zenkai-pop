@@ -746,7 +746,9 @@ SettingsPage {
             options: [
                 { id: "float", label: "Float", edge: SettingsService.get("dock.position"), variant: "float" },
                 { id: "transparent", label: "Transparent", edge: SettingsService.get("dock.position"), variant: "transparent" },
-                { id: "capsule", label: "Capsule", edge: SettingsService.get("dock.position"), variant: "capsule" }
+                { id: "capsule", label: "Capsule", edge: SettingsService.get("dock.position"), variant: "capsule" },
+                { id: "glass", label: "Glass", edge: SettingsService.get("dock.position"), variant: "glass" },
+                { id: "shelf", label: "Shelf", edge: SettingsService.get("dock.position"), variant: "shelf" }
             ]
             onPicked: id => SettingsService.set("dock.style", id)
         }

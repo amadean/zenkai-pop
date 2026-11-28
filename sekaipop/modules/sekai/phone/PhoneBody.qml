@@ -33,9 +33,16 @@ Item {
     readonly property var mt: Theme.of(QsWindow.window)
 
     // ===== the flat design this is built around =====
+    readonly property string phoneStyle: {
+        const s = SettingsService.get("quick.phoneStyle")
+        return (s === "island" || s === "android") ? s : "iphone"
+    }
+    readonly property bool isAndroid: root.phoneStyle === "android"
+    readonly property bool isIsland: root.phoneStyle === "island"
+
     property real faceWidth: 654
     property real faceHeight: 1214
-    property real cornerRadius: 100
+    property real cornerRadius: root.isAndroid ? (root.landscape ? 64 : 72) : (root.landscape ? 92 : 100)
     // A landscape phone (the Settings Panel): the same body turned a quarter
     // turn anticlockwise, so the camera cut-out is on the LEFT edge, the
     // charging port and speaker holes are on the right-hand wall (the one the
@@ -742,14 +749,13 @@ Item {
                     antialiasing: true
                 }
 
-                // Lower: broad (the 2D design has no second button: it would pop up on the
-                // side wall while the phone turns to the Settings and back)
+                // Lower: iPhone action button / Android unified volume rocker
                 Rectangle {
                     visible: !root.plain
-                    x: root.thickness * 0.24
-                    y: 704
-                    width: root.thickness * 0.44
-                    height: 168
+                    x: root.isAndroid ? root.thickness * 0.30 : root.thickness * 0.24
+                    y: root.isAndroid ? 550 : 704
+                    width: root.isAndroid ? root.thickness * 0.32 : root.thickness * 0.44
+                    height: root.isAndroid ? 236 : 168
                     radius: width / 2
                     color: root.wallMid
                     border.width: 2
@@ -782,10 +788,10 @@ Item {
                     }
 
                     Rectangle {
-                        x: root.thickness * 0.24
-                        y: 704
-                        width: root.thickness * 0.44
-                        height: 168
+                        x: root.isAndroid ? root.thickness * 0.30 : root.thickness * 0.24
+                        y: root.isAndroid ? 550 : 704
+                        width: root.isAndroid ? root.thickness * 0.32 : root.thickness * 0.44
+                        height: root.isAndroid ? 236 : 168
                         radius: width / 2
                         color: slice.face ? root.wallLight : root.wallMid
                         border.width: slice.face ? 2 : 0
@@ -883,9 +889,9 @@ Item {
                     antialiasing: true
                 }
 
-                // Speaker holes, five on the right and three on the left
+                // Speaker holes (iPhone dot grilles vs Android speaker slits)
                 Repeater {
-                    model: 5
+                    model: root.isAndroid ? 0 : 5
                     delegate: Rectangle {
                         required property int index
                         width: parent.hole
@@ -899,7 +905,7 @@ Item {
                 }
 
                 Repeater {
-                    model: 3
+                    model: root.isAndroid ? 0 : 3
                     delegate: Rectangle {
                         required property int index
                         width: parent.hole
@@ -910,6 +916,28 @@ Item {
                         color: root.hardwareDark
                         antialiasing: true
                     }
+                }
+
+                Rectangle {
+                    visible: root.isAndroid
+                    x: root.faceWidth / 2 + 78
+                    y: parent.midY - root.thickness * 0.11
+                    width: 90
+                    height: root.thickness * 0.22
+                    radius: height / 2
+                    color: root.hardwareDark
+                    antialiasing: true
+                }
+
+                Rectangle {
+                    visible: root.isAndroid
+                    x: root.faceWidth / 2 - 78 - 72
+                    y: parent.midY - root.thickness * 0.11
+                    width: 72
+                    height: root.thickness * 0.22
+                    radius: height / 2
+                    color: root.hardwareDark
+                    antialiasing: true
                 }
             }
 
@@ -942,9 +970,9 @@ Item {
                     antialiasing: true
                 }
 
-                // Speaker holes, five below the port and three above it
+                // Speaker holes (iPhone dots vs Android slits)
                 Repeater {
-                    model: 5
+                    model: root.isAndroid ? 0 : 5
                     delegate: Rectangle {
                         required property int index
                         width: parent.hole
@@ -958,7 +986,7 @@ Item {
                 }
 
                 Repeater {
-                    model: 3
+                    model: root.isAndroid ? 0 : 3
                     delegate: Rectangle {
                         required property int index
                         width: parent.hole
@@ -969,6 +997,28 @@ Item {
                         color: root.hardwareDark
                         antialiasing: true
                     }
+                }
+
+                Rectangle {
+                    visible: root.isAndroid
+                    x: root.thickness / 2 - root.thickness * 0.11
+                    y: parent.midY + 78
+                    width: root.thickness * 0.22
+                    height: 90
+                    radius: width / 2
+                    color: root.hardwareDark
+                    antialiasing: true
+                }
+
+                Rectangle {
+                    visible: root.isAndroid
+                    x: root.thickness / 2 - root.thickness * 0.11
+                    y: parent.midY - 78 - 72
+                    width: root.thickness * 0.22
+                    height: 72
+                    radius: width / 2
+                    color: root.hardwareDark
+                    antialiasing: true
                 }
             }
 
@@ -1133,14 +1183,9 @@ Item {
                     anchors.fill: parent
                 }
 
-                // Notch: flat on the top edge, rounded at the bottom. Its flat edge
-                // starts inside the dark glass (notchLead into the bezel, which is the
-                // same colour) rather than exactly on the screen's edge: two shapes
-                // that meet on one line leave a hairline of the screen showing
-                // between them wherever the line is off the pixel grid (it shows when
-                // the front is drawn straight to the pixels, see `faceDirect`).
+                // Portrait cut-out: iPhone notch | Dynamic Island | Android punch-hole
                 Item {
-                    visible: !root.landscape
+                    visible: !root.landscape && root.phoneStyle === "iphone"
                     x: 202
                     y: root.screenInset - root.notchLead
                     width: 249
@@ -1186,11 +1231,102 @@ Item {
                         }
                     }
                 }
-                // Landscape cut-out: the same notch turned to the LEFT edge. Flat
-                // on the rim, rounded toward the screen, in the middle of the
-                // edge, with the lens at the end the portrait phone's lens turns to.
+
+                // Portrait Dynamic Island pill (iPhone Island style)
+                Rectangle {
+                    visible: !root.landscape && root.isIsland
+                    x: (root.faceWidth - width) / 2
+                    y: root.screenInset + 10
+                    width: 184
+                    height: 34
+                    radius: 17
+                    color: root.bezelColor
+                    antialiasing: true
+
+                    Rectangle {
+                        visible: !root.plain
+                        x: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 12
+                        height: 12
+                        radius: 6
+                        color: root.hardwareDark
+                        opacity: 0.75
+                    }
+
+                    Rectangle {
+                        visible: !root.plain
+                        x: parent.width - width - 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 20
+                        height: 20
+                        radius: 10
+                        color: root.hardwareDark
+                        antialiasing: true
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 9
+                            height: 9
+                            radius: 4.5
+                            color: mt.phoneLens
+                            antialiasing: true
+
+                            Rectangle {
+                                x: 2
+                                y: 2
+                                width: 3
+                                height: 3
+                                radius: 1.5
+                                color: mt.phoneLensGlint
+                            }
+                        }
+                    }
+                }
+
+                // Portrait Android centered punch-hole camera
+                Rectangle {
+                    visible: !root.landscape && root.isAndroid
+                    x: (root.faceWidth - width) / 2
+                    y: root.screenInset + 11
+                    width: 28
+                    height: 28
+                    radius: 14
+                    color: root.bezelColor
+                    antialiasing: true
+
+                    Rectangle {
+                        visible: !root.plain
+                        anchors.centerIn: parent
+                        width: 20
+                        height: 20
+                        radius: 10
+                        color: root.hardwareDark
+                        antialiasing: true
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 10
+                            height: 10
+                            radius: 5
+                            color: mt.phoneLens
+                            antialiasing: true
+
+                            Rectangle {
+                                x: 2
+                                y: 2
+                                width: 3
+                                height: 3
+                                radius: 1.5
+                                color: mt.phoneLensGlint
+                            }
+                        }
+                    }
+                }
+
+                // Landscape cut-out: iPhone notch | Dynamic Island | Android punch-hole (left edge)
                 Item {
-                    visible: root.landscape
+                    visible: root.landscape && root.phoneStyle === "iphone"
                     x: root.screenInset - root.notchLead
                     y: (root.faceHeight - 249) / 2
                     width: 49 + root.notchLead
@@ -1206,9 +1342,7 @@ Item {
                         antialiasing: true
                     }
 
-                    // Camera lens: where the portrait notch has it (24 px in
-                    // from the end that is its left), turned a quarter turn with
-                    // it, so it sits at the bottom end of this one.
+                    // Camera lens
                     Rectangle {
                         visible: !root.plain
                         x: 15 + root.notchLead
@@ -1216,6 +1350,98 @@ Item {
                         width: 22
                         height: 22
                         radius: 11
+                        color: root.hardwareDark
+                        antialiasing: true
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 10
+                            height: 10
+                            radius: 5
+                            color: mt.phoneLens
+                            antialiasing: true
+
+                            Rectangle {
+                                x: 2
+                                y: 2
+                                width: 3
+                                height: 3
+                                radius: 1.5
+                                color: mt.phoneLensGlint
+                            }
+                        }
+                    }
+                }
+
+                // Landscape Dynamic Island pill
+                Rectangle {
+                    visible: root.landscape && root.isIsland
+                    x: root.screenInset + 10
+                    y: (root.faceHeight - height) / 2
+                    width: 34
+                    height: 184
+                    radius: 17
+                    color: root.bezelColor
+                    antialiasing: true
+
+                    Rectangle {
+                        visible: !root.plain
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 18
+                        width: 12
+                        height: 12
+                        radius: 6
+                        color: root.hardwareDark
+                        opacity: 0.75
+                    }
+
+                    Rectangle {
+                        visible: !root.plain
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: parent.height - height - 16
+                        width: 20
+                        height: 20
+                        radius: 10
+                        color: root.hardwareDark
+                        antialiasing: true
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 9
+                            height: 9
+                            radius: 4.5
+                            color: mt.phoneLens
+                            antialiasing: true
+
+                            Rectangle {
+                                x: 2
+                                y: 2
+                                width: 3
+                                height: 3
+                                radius: 1.5
+                                color: mt.phoneLensGlint
+                            }
+                        }
+                    }
+                }
+
+                // Landscape Android punch-hole camera
+                Rectangle {
+                    visible: root.landscape && root.isAndroid
+                    x: root.screenInset + 11
+                    y: (root.faceHeight - height) / 2
+                    width: 28
+                    height: 28
+                    radius: 14
+                    color: root.bezelColor
+                    antialiasing: true
+
+                    Rectangle {
+                        visible: !root.plain
+                        anchors.centerIn: parent
+                        width: 20
+                        height: 20
+                        radius: 10
                         color: root.hardwareDark
                         antialiasing: true
 

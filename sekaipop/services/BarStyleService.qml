@@ -20,6 +20,8 @@ import qs.modules.common
 //                workspaces are ringed dots (the active one a wide pill)
 //                and every other module is a flat chip. Flat bars only: on
 //                a bar standing on the left or right edge it draws as Float
+//   islands      separated floating island cards around each active zone
+//   glass        translucent frosted floating bar with a thin luminous rim
 //
 // The Settings Panel (Bar -> Style) calls setStyle(). From a keybind:
 //   qs -c sekaipop ipc call barstyle cycle
@@ -28,11 +30,11 @@ import qs.modules.common
 Singleton {
     id: root
 
-    readonly property var names: ["float", "straight", "transparent", "capsule"]
+    readonly property var names: ["float", "straight", "transparent", "capsule", "islands", "glass"]
 
     property string style: "transparent"
 
-    // 0 = float, 1 = straight, 2 = transparent (the default), 3 = capsule — what the bar binds to.
+    // 0 = float, 1 = straight, 2 = transparent (the default), 3 = capsule, 4 = islands, 5 = glass — what the bar binds to.
     readonly property int index: Math.max(0, root.names.indexOf(root.style))
 
     // Set once the user (or IPC) has picked something this session, so

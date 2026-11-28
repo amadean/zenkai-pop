@@ -142,10 +142,10 @@ PanelWindow {
     readonly property real transparentExtraGap: 5
     // Capsule takes only the gaps_out off (no extra): its strip already holds an 8 px
     // gap under the bar, so the windows end up that far below the bar's shadow.
-    readonly property real transparentTrim: win.barStyle === 2
+    readonly property real transparentTrim: (win.barStyle === 2 || win.barStyle === 4)
     ? Math.min(Math.max(0, HyprlandSettings.num("general.gaps_out")) + Math.round(win.transparentExtraGap * win.uiScale),
                Math.round(win.stripSize * 0.6))
-    : (win.barStyle === 3
+    : ((win.barStyle === 3 || win.barStyle === 5)
     ? Math.min(Math.max(0, HyprlandSettings.num("general.gaps_out")), Math.round(win.stripSize * 0.6))
     : 0)
     // An auto-hiding bar reserves nothing: the windows use the whole screen and the bar
@@ -889,18 +889,13 @@ PanelWindow {
     }
 
     // The bar's look (BarStyleService.qml): 0 Float, 1 Straight,
-    // 2 Transparent, 3 Capsule. Float and Capsule are inset from the screen
-    // edges, by the same gap the bar keeps outside its workspace badges
-    // (Theme.barFloatInset); it glides in and out when the style changes.
-    // Straight also sits flush with the screen edge the bar is on, and Capsule
-    // keeps Theme.capEdgeGap off it.
-    // Capsule is drawn on any edge: on a bar that stands up it is the same slim rounded bar, with
-    // its chips stacked (Theme.capVChip wide).
+    // 2 Transparent, 3 Capsule, 4 Islands, 5 Glass. Float, Capsule, Islands and Glass are inset
+    // from the screen edges by Theme.barFloatInset.
     readonly property int barStyle: BarStyleService.index
     // (Held on a plain Item so the Behavior has an Item to animate on.)
     Item {
         id: geometry
-        property real sideInset: (win.barStyle === 0 || win.barStyle === 3) ? mt.barFloatInset : 0
+        property real sideInset: (win.barStyle === 0 || win.barStyle === 3 || win.barStyle === 4 || win.barStyle === 5) ? mt.barFloatInset : 0
         Behavior on sideInset {
             NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
         }
