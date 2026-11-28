@@ -171,7 +171,7 @@ The portals are what make screen sharing work in Discord, browsers and OBS.
 ### 1. Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Blapples/SekaiPop/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash
 ```
 
 That is the whole install. It downloads SekaiPop, then does three jobs:
@@ -186,7 +186,7 @@ That is the whole install. It downloads SekaiPop, then does three jobs:
 Want to look first? Add `--dry-run`: it prints everything it would do and changes nothing.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Blapples/SekaiPop/main/get.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash -s -- --dry-run
 ```
 
 Options go after the command (see [Installer options](#installer-options)), for example `--yes` or `--hypr merge`.
@@ -195,8 +195,8 @@ Options go after the command (see [Installer options](#installer-options)), for 
 <summary>Prefer to clone it yourself?</summary>
 
 ```bash
-git clone https://github.com/Blapples/SekaiPop.git
-cd SekaiPop
+git clone https://github.com/zenyxsa/sekai-pop.git
+cd sekai-pop
 ./install.sh --dry-run      # look first
 ./install.sh                # install
 ```
@@ -216,7 +216,7 @@ Log out and back in, choosing the plain **Hyprland** session (**not** "uwsm"). T
 ### 3. Check everything
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Blapples/SekaiPop/main/get.sh | bash -s -- --check
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash -s -- --check
 ```
 
 It is read-only: it lists what is installed and what is missing, and changes nothing.
@@ -352,6 +352,7 @@ SekaiPop is built on other people's work, and I'm grateful to all of them.
 
 **The foundation**
 
+- **[Blapples](https://github.com/Blapples)** (original author of [SekaiPop](https://github.com/Blapples/SekaiPop)): created the original SekaiPop shell, its scrapbook/phone design language, shader transitions, Sekai Pad, and installer. This repository (`zenyxsa/sekai-pop`) is a fork maintained under `zenyxsa`.
 - **[end4](https://github.com/end-4)** and [dots-hyprland](https://github.com/end-4/dots-hyprland) (Illogical Impulse): the foundation of this whole shell. The Hyprland configuration in `hypr/` is adapted from it, the installer follows the idea of `./setup install`, and the Anti-Flashbang shaders are copied unchanged (GPL-3.0). The cheat sheet, the Overview and the way Settings is organised also take after it.
 - **[pCtrade](https://github.com/pctrade)** (end4-pC): the inspiration for how customizable this shell is, and for his support along the way. The `aurora`, `dots`, `mirror` and `ring` audio visualizers are ported from his work.
 - **[p3dro](https://github.com/P3DROVFX)**'s fork of Illogical Impulse: the Discord Voice service the bar pill and popup are ported from.

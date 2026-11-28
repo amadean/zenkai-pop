@@ -22,7 +22,7 @@ so the two race:
 - but on a slower or busier machine the window can be drawn first. Then the dim (48 % black
   over the whole screen while nothing is picked) and the hint at the top are **in the
   picture**, and every crop of it comes out darker than the screen was. It looks random,
-  because it is a race (issue [#160](https://github.com/Blapples/SekaiPop/issues/160)).
+  because it is a race (issue [#160](https://github.com/zenyxsa/sekai-pop/issues/160)).
 
 So the overlay draws nothing until grim is done: `shotTaken` starts `false`, a `Binding`
 holds the window's `contentItem.opacity` at 0 until then, and grim's `onExited` sets it,

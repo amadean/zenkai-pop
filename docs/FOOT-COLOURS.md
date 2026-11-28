@@ -17,7 +17,7 @@ foot changed the name of its colours section:
 
 A file with only `[colors]` made every new foot window print that error, and editing the file
 by hand didn't last, because it is rewritten with each theme change (issue
-[#158](https://github.com/Blapples/SekaiPop/issues/158)). No one file works for every foot,
+[#158](https://github.com/zenyxsa/sekai-pop/issues/158)). No one file works for every foot,
 so `foot_sections` reads `foot --version` each time the colours are written:
 
 - **1.26 or later**: the same colours under both `[colors-dark]` and `[colors-light]`. foot

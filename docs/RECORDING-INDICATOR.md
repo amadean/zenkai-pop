@@ -25,7 +25,7 @@ It knows about two kinds of recording:
 
 `own` is for a recorder that never stops. gpu-screen-recorder's replay mode (the "save the
 last 30 seconds" setup) runs all the time, so with `all` the pill never goes away (issue
-[#166](https://github.com/Blapples/SekaiPop/issues/166)). With `own`, clicking the pill during
+[#166](https://github.com/zenyxsa/sekai-pop/issues/166)). With `own`, clicking the pill during
 one of the shell's recordings stops only that one, and leaves the replay buffer running.
 
 From a shell: `qs -c sekaipop ipc call options set region.recIndicator own` (or `all`, `off`).

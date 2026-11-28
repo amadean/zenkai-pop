@@ -19,7 +19,7 @@ It used to be the other way: CPU had the stepping pie and RAM the chip. Material
 the chip is `memory`, which is how it got to RAM, but the picture is a processor (the shell's
 own `IconMap.js` maps it to `cpu` for the other icon set). A pie that fills reads as "how
 full", which is the question for memory. With no words on the bar, "CPU 9 %, RAM 21 %" read
-as the opposite (issue [#168](https://github.com/Blapples/SekaiPop/issues/168)).
+as the opposite (issue [#168](https://github.com/zenyxsa/sekai-pop/issues/168)).
 
 ## The pie's steps
 
