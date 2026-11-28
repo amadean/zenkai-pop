@@ -339,53 +339,41 @@ Scope {
     }
 
     function pickPlayer() {
-        const wps = WallpaperService.activeWallpaperPaths
-        const dir = WallpaperService.directory
-        const list = Mpris.players.values.filter(p => !Owner.isWallpaperPlayer(p, wps, dir))
-
-        // Rule 1: the last player that actually started playing keeps
-        // the widget for as long as it's still around, playing or
-        // paused. Checked as its own pass, ahead of "any playing
-        // player" below, so a background player that never lost focus
-        // can't steal the widget back just because the current one got
-        // paused.
-        for (let i = 0; i < list.length; i++) {
-            const p = list[i]
-            if (p === lastStarted
-                    && (p.playbackState === MprisPlaybackState.Playing || p.trackTitle !== ""))
-                return p
-        }
-
-        // Rule 1 found nothing usable (lastStarted is null, or that
-        // player's gone/titleless) -> fall back to whatever's actually
-        // playing, else whatever's paused with a title.
-        let playing = null
-        let paused = null
-        for (let i = 0; i < list.length; i++) {
-            const p = list[i]
-            if (p.playbackState === MprisPlaybackState.Playing) {
-                if (playing === null)
-                    playing = p
-            } else if (p.trackTitle !== "" && paused === null) {
-                paused = p
-            }
-        }
-        return playing !== null ? playing : paused
+        return Owner.selectFeaturedPlayer(
+            Mpris.players.values,
+            root.lastStarted,
+            MprisPlaybackState.Playing,
+            WallpaperService.activeWallpaperPaths,
+            WallpaperService.directory
+        )
     }
 
-    // Remember whichever player last switched to Playing (ignoring wallpaper players).
+    // Remember whichever player last switched to Playing OR changed tracks while Playing
+    // (ignoring wallpaper players, and preventing background browsers from stealing focus
+    // from an actively playing dedicated music app like Spotify/Swiftify).
     Instantiator {
         model: Mpris.players
 
         delegate: Connections {
             required property var modelData
             target: modelData
+            ignoreUnknownSignals: true
 
-            function onPlaybackStateChanged() {
-                if (modelData.playbackState === MprisPlaybackState.Playing
-                        && !Owner.isWallpaperPlayer(modelData, WallpaperService.activeWallpaperPaths, WallpaperService.directory))
+            function claimIfActive(fromPlayToggle) {
+                if (Owner.shouldClaimOnEvent(
+                        modelData,
+                        root.lastStarted,
+                        MprisPlaybackState.Playing,
+                        fromPlayToggle,
+                        WallpaperService.activeWallpaperPaths,
+                        WallpaperService.directory))
                     root.lastStarted = modelData
             }
+
+            function onPlaybackStateChanged() { claimIfActive(true) }
+            function onTrackChanged() { claimIfActive(false) }
+            function onTrackTitleChanged() { claimIfActive(false) }
+            function onTrackArtUrlChanged() { claimIfActive(false) }
         }
     }
 

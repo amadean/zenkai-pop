@@ -5,7 +5,7 @@ const locate = require("../lib/locate.js")
 const src = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaMath.js"), "utf8").replace(".pragma library", "")
 const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo, normalizeArtUrl, spotifyTrackUrl, localFilePath, toFileUrl, parseMprisMetadataReply, youtubeThumb, coverFetchArgs }")()
 const ownerSrc = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaOwner.js"), "utf8").replace(".pragma library", "")
-const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer }")()
+const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer, isMusicApp, shouldClaimOnEvent, selectFeaturedPlayer }")()
 
 let fails = 0
 const eq = (a, b, m) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) { fails++; console.log("FAIL " + m + "\n   got  " + x + "\n   want " + y) } }
@@ -73,6 +73,23 @@ ok(Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv.instance99", 
 ok(Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv", identity: "mpv", trackTitle: "columbina", metadata: {} }, wpList, wpFolder), "filters active wallpaper mpv by stem title even without url")
 ok(!Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.mpv.instance42", identity: "mpv", trackTitle: "anime-op.mkv", metadata: { "xesam:url": "file:///home/latios/Videos/anime-op.mkv" } }, wpList, wpFolder), "keeps user mpv media outside wallpaper paths")
 ok(!Owner.isWallpaperPlayer({ dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "columbina", metadata: { "xesam:url": "https://open.spotify.com/track/xyz" } }, wpList, wpFolder), "never blocks Spotify even on same word")
+
+// Dedicated music players (Spotify / Swiftify) beat Chromium tabs when picking/switching
+const P_PLAY = 1
+const P_PAUSE = 2
+const chromiumPlaying = { dbusName: "org.mpris.MediaPlayer2.chromium.instance1", identity: "Chromium", trackTitle: "Some tab", playbackState: P_PLAY, metadata: {} }
+const chromiumPaused = { dbusName: "org.mpris.MediaPlayer2.chromium.instance1", identity: "Chromium", trackTitle: "Some tab", playbackState: P_PAUSE, metadata: {} }
+const spotifyPlaying = { dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "Track 2", playbackState: P_PLAY, metadata: {} }
+const spotifyPaused = { dbusName: "org.mpris.MediaPlayer2.spotify", identity: "Spotify", trackTitle: "Track 2", playbackState: P_PAUSE, metadata: {} }
+const swiftifyPlaying = { dbusName: "org.mpris.MediaPlayer2.swiftify", identity: "Swiftify", trackTitle: "Track 2", playbackState: P_PLAY, metadata: {} }
+
+ok(Owner.isMusicApp(spotifyPlaying) && Owner.isMusicApp(swiftifyPlaying) && !Owner.isMusicApp(chromiumPlaying), "identifies music apps vs Chromium")
+eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPlaying], null, P_PLAY, wpList, wpFolder), spotifyPlaying, "prefers Spotify over Chromium when both playing on start")
+eq(Owner.selectFeaturedPlayer([chromiumPaused, swiftifyPlaying], chromiumPaused, P_PLAY, wpList, wpFolder), swiftifyPlaying, "does not let paused Chromium hold widget while Swiftify is playing")
+eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPaused], spotifyPaused, P_PLAY, wpList, wpFolder), spotifyPaused, "keeps paused Spotify when background Chromium plays")
+ok(Owner.shouldClaimOnEvent(spotifyPlaying, chromiumPlaying, P_PLAY, false, wpList, wpFolder), "track change on Spotify claims active slot over Chromium without pause/play")
+ok(!Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, false, wpList, wpFolder), "background Chromium track event does not steal from playing Spotify")
+ok(Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, true, wpList, wpFolder), "explicit user Play in Chromium claims active slot")
 
 if (fails) { console.log(fails + " failed"); process.exit(1) }
 console.log("media_unit: all passed")

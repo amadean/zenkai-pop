@@ -106,3 +106,59 @@ function isWallpaperPlayer(p, wallpaperPaths, wallpaperFolder) {
     }
     return false
 }
+
+function isMusicApp(p) {
+    if (!p)
+        return false
+    const idStr = (String(p.desktopEntry || "") + " " + String(p.identity || "") + " " + String(p.dbusName || "")).toLowerCase()
+    return /spotify|swiftify|ncspot|rhythmbox|clementine|strawberry|elisa|amberol|lollypop|deadbeef|audacious|qmmp|mpd|tidal|youtube-music|ytm|feishin|supersonic|harmonoid/.test(idStr)
+}
+
+function shouldClaimOnEvent(modelData, lastStarted, playingState, fromPlayToggle, wallpaperPaths, wallpaperFolder) {
+    if (!modelData || isWallpaperPlayer(modelData, wallpaperPaths, wallpaperFolder))
+        return false
+    if (modelData.playbackState !== playingState)
+        return false
+    if (!fromPlayToggle && !isMusicApp(modelData)
+            && lastStarted && lastStarted !== modelData
+            && lastStarted.playbackState === playingState
+            && isMusicApp(lastStarted))
+        return false
+    return true
+}
+
+function selectFeaturedPlayer(players, lastStarted, playingState, wallpaperPaths, wallpaperFolder) {
+    const list = (players || []).filter(p => !isWallpaperPlayer(p, wallpaperPaths, wallpaperFolder))
+    let playingMusic = null
+    let playingAny = null
+    let pausedMusic = null
+    let pausedAny = null
+
+    for (let i = 0; i < list.length; i++) {
+        const p = list[i]
+        const isPlay = p.playbackState === playingState
+        const isMus = isMusicApp(p)
+        if (isPlay) {
+            if (playingAny === null)
+                playingAny = p
+            if (isMus && playingMusic === null)
+                playingMusic = p
+        } else if ((p.trackTitle ?? "") !== "") {
+            if (pausedAny === null)
+                pausedAny = p
+            if (isMus && pausedMusic === null)
+                pausedMusic = p
+        }
+    }
+
+    for (let i = 0; i < list.length; i++) {
+        const p = list[i]
+        if (p === lastStarted && (p.playbackState === playingState || (p.trackTitle ?? "") !== "")) {
+            if (p.playbackState !== playingState && !isMusicApp(p) && playingMusic !== null)
+                return playingMusic
+            return p
+        }
+    }
+
+    return playingMusic ?? playingAny ?? pausedMusic ?? pausedAny
+}
