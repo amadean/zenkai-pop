@@ -130,6 +130,7 @@ Item {
     // Something in the dropdown wants attention: a coral dot on the corner
     // (a sibling of the Pill so it does not sink with the cap).
     Rectangle {
+        id: attentionDot
         visible: root.attention && root.present
         width: 11
         height: 11
@@ -142,8 +143,9 @@ Item {
         antialiasing: true
 
         SequentialAnimation on scale {
-            running: root.attention
+            running: root.attention && root.present && root.visible
             loops: Animation.Infinite
+            onRunningChanged: if (!running) attentionDot.scale = 1.0
             NumberAnimation { to: 1.35; duration: 600; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
         }

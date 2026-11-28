@@ -19,6 +19,11 @@ Canvas {
     property var _smoothBuf: []
 
     onPointsChanged: {
+        // Skip canvas paints when hidden or paused.
+        if (!root.visible || !root.live) {
+            root.paintPending = false;
+            return;
+        }
         // cava can send frames much faster than needed to redraw and re-blur this canvas:
         // bursts are held to the throttle's rate (~30 fps).
         if (!paintThrottle.running) {
@@ -29,7 +34,8 @@ Canvas {
         }
     }
 
-    onLiveChanged: root.requestPaint()
+    onLiveChanged: if (root.visible) root.requestPaint()
+    onVisibleChanged: if (root.visible && root.live) root.requestPaint()
 
     Timer {
         id: paintThrottle
@@ -87,7 +93,7 @@ Canvas {
         ctx.fill();
     }
 
-    layer.enabled: root.live && !root.reducedEffects
+    layer.enabled: root.visible && root.live && !root.reducedEffects
     layer.effect: MultiEffect {
         source: root
         saturation: 0.2

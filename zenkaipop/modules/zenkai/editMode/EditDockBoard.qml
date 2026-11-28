@@ -92,15 +92,23 @@ Item {
         return ""
     }
 
-    // The five groups side by side while they fit. When the shelf is too narrow the
-    // last group(s) drop to a second line (the shelf has the height for two) instead of
-    // being cut off at the edge.
-    Flow {
-        id: groups
-        x: 6
-        width: root.width - 12
-        y: Math.max(0, Math.round((root.height - groups.height) / 2))
-        spacing: 24
+    // The groups side by side while they fit; wraps cleanly inside a scrollable
+    // viewport when narrower/scaled so rows never clip or overlap.
+    Flickable {
+        id: dockScroll
+        anchors.fill: parent
+        clip: true
+        contentWidth: width
+        contentHeight: Math.max(height, groups.height)
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+
+        Flow {
+            id: groups
+            x: 6
+            width: dockScroll.width - 12
+            y: Math.max(0, Math.round((dockScroll.height - groups.height) / 2))
+            spacing: 18
 
         Column {
             spacing: 9
@@ -290,6 +298,7 @@ Item {
                     }
                 }
             }
+        }
         }
     }
 }

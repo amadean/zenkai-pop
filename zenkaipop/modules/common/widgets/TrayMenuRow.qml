@@ -103,7 +103,7 @@ Item {
         width: row.iconSize
         height: row.iconSize
         visible: row.checked
-        layer.enabled: true
+        layer.enabled: row.checked
         layer.samples: 4
         layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * row.texel)),
                                     Math.max(1, Math.ceil(height * row.texel)))
@@ -142,7 +142,7 @@ Item {
         width: 8
         height: 12
         visible: row.hasChildren
-        layer.enabled: true
+        layer.enabled: row.hasChildren
         layer.samples: 4
         layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * row.texel)),
                                     Math.max(1, Math.ceil(height * row.texel)))

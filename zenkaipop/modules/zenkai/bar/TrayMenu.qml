@@ -176,7 +176,7 @@ Pill {
                 }
 
                 Shape {
-                    layer.enabled: true
+                    layer.enabled: root.visible
                     layer.samples: 4
                     layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * root.texel)),
                                                 Math.max(1, Math.ceil(height * root.texel)))
@@ -202,7 +202,7 @@ Pill {
             onClicked: root.backRequested()
 
             Shape {
-                layer.enabled: true
+                layer.enabled: root.showBack && root.visible
                 layer.samples: 4
                 layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * root.texel)),
                                             Math.max(1, Math.ceil(height * root.texel)))

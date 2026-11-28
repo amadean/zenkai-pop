@@ -72,14 +72,23 @@ Item {
         SettingsService.set("bar.workspaceCount", Math.max(1, Math.min(10, n)))
     }
 
-    // The groups side by side while they fit; when the shelf is too narrow the last
-    // one(s) drop to a second line instead of being cut off.
-    Flow {
-        id: groups
-        x: 6
-        width: root.width - 12
-        y: Math.max(0, Math.round((root.height - groups.height) / 2))
-        spacing: 32
+    // The groups side by side while they fit; wraps cleanly inside a scrollable
+    // viewport so multi-row layouts never clip or overlap.
+    Flickable {
+        id: viewsScroll
+        anchors.fill: parent
+        clip: true
+        contentWidth: width
+        contentHeight: Math.max(height, groups.height)
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+
+        Flow {
+            id: groups
+            x: 6
+            width: viewsScroll.width - 12
+            y: Math.max(0, Math.round((viewsScroll.height - groups.height) / 2))
+            spacing: 20
 
         Column {
             spacing: 9
@@ -257,6 +266,7 @@ Item {
                     onPicked: root.setBarCount(root.barCount + 1)
                 }
             }
+        }
         }
     }
 }

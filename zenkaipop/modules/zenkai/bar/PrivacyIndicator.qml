@@ -89,8 +89,9 @@ Item {
 
         // A slow pulse so it is hard to miss without being annoying.
         SequentialAnimation on opacity {
-            running: root.live
+            running: root.live && root.visible
             loops: Animation.Infinite
+            onRunningChanged: if (!running) pill.opacity = 1.0
             NumberAnimation { to: 0.82; duration: 900; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
         }

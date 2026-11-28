@@ -370,10 +370,12 @@ Item {
         x: 6
         width: root.ctlW - 6
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 26
+        spacing: 10
+        clip: true
 
         Column {
-            spacing: 9
+            width: parent.width
+            spacing: 5
 
             EditPickHead {
                 title: "STYLE"
@@ -381,7 +383,8 @@ Item {
                     : root.labelFor(root.styleOptions, BarStyleService.style)
             }
 
-            Row {
+            Flow {
+                width: parent.width
                 spacing: 8
 
                 Repeater {
@@ -407,7 +410,8 @@ Item {
         }
 
         Column {
-            spacing: 9
+            width: parent.width
+            spacing: 5
 
             EditPickHead {
                 title: "POSITION"

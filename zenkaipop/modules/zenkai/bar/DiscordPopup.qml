@@ -243,8 +243,9 @@ ZenkaiPopup {
                     antialiasing: true
 
                     SequentialAnimation on opacity {
-                        running: root.open || root.reveal > 0.001
+                        running: (root.open || root.reveal > 0.001) && SettingsService.ambientEffectsActive
                         loops: Animation.Infinite
+                        onRunningChanged: if (!running) liveDot.opacity = 1
                         NumberAnimation { to: 0.45; duration: 700; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
                     }

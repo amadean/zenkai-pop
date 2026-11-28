@@ -562,7 +562,7 @@ PanelWindow {
             height: mp.height + mp.bleed * 2
             visible: mp.ready
 
-            layer.enabled: true
+            layer.enabled: mp.ready
             layer.smooth: true
             layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * mp.texel * mp.oversample)),
                                        Math.max(1, Math.ceil(height * mp.texel * mp.oversample)))
@@ -592,7 +592,7 @@ PanelWindow {
             height: photoLayer.height
             visible: false
 
-            layer.enabled: true
+            layer.enabled: mp.ready
             layer.smooth: true
             layer.textureSize: photoLayer.layer.textureSize
 

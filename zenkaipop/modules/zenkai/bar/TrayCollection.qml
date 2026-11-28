@@ -294,7 +294,7 @@ Pill {
                     property bool arrived: !root.animated
                     Timer {
                         interval: 30
-                        running: true
+                        running: root.animated
                         onTriggered: tile.arrived = true
                     }
 
@@ -329,6 +329,7 @@ Pill {
                     // the room.
                     readonly property bool attention: tile.modelData?.status === Status.NeedsAttention
                     Rectangle {
+                        id: tileDot
                         visible: tile.attention
                         width: 9
                         height: 9
@@ -341,8 +342,9 @@ Pill {
                         antialiasing: true
 
                         SequentialAnimation on scale {
-                            running: tile.attention
+                            running: tile.attention && root.visible
                             loops: Animation.Infinite
+                            onRunningChanged: if (!running) tileDot.scale = 1.0
                             NumberAnimation { to: 1.35; duration: 600; easing.type: Easing.InOutSine }
                             NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
                         }
@@ -422,6 +424,7 @@ Pill {
 
             // Something in the dropdown wants attention: a coral dot.
             Rectangle {
+                id: toggleDot
                 visible: root.toggleAttention
                 width: 9
                 height: 9
@@ -434,8 +437,9 @@ Pill {
                 antialiasing: true
 
                 SequentialAnimation on scale {
-                    running: root.toggleAttention
+                    running: root.toggleAttention && root.visible
                     loops: Animation.Infinite
+                    onRunningChanged: if (!running) toggleDot.scale = 1.0
                     NumberAnimation { to: 1.35; duration: 600; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
                 }

@@ -2642,7 +2642,7 @@ PanelWindow {
                         // real pixel size, and let the mipmapped layer scale that down onto
                         // the screen. Magnified keys are drawn bigger than that, so the
                         // factor is never less than the biggest magnification.
-                        readonly property real oversample: Math.max(2, Math.ceil(dockWindow.magMax))
+                        readonly property real oversample: SettingsService.reducedEffects ? 1 : Math.max(2, Math.ceil(dockWindow.magMax))
 
                         // Unplugged: a pinned app that isn't running shows its icon grey,
                         // in colour while you point at it.
@@ -2661,7 +2661,7 @@ PanelWindow {
                             id: iconLayer
                             anchors.fill: parent
 
-                            layer.enabled: true
+                            layer.enabled: dockWindow.visible && slot.visible
                             layer.smooth: true
                             layer.mipmap: true
                             layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * iconClip.texel * iconClip.oversample)),
@@ -2685,7 +2685,8 @@ PanelWindow {
                                 width: parent.width * zoom
                                 height: parent.height * zoom
                                 anchors.centerIn: parent
-                        source: IconCursorService.path(slot.modelData.iconName, true)|| IconCursorService.path("application-x-executable")
+                                asynchronous: true
+                                source: IconCursorService.path(slot.modelData.iconName, true)|| IconCursorService.path("application-x-executable")
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 mipmap: true
@@ -2703,7 +2704,7 @@ PanelWindow {
                             anchors.fill: parent
                             visible: false
 
-                            layer.enabled: true
+                            layer.enabled: dockWindow.visible && slot.visible
                             layer.smooth: true
                             layer.mipmap: true
                             layer.textureSize: iconLayer.layer.textureSize
@@ -3253,11 +3254,11 @@ PanelWindow {
                             id: coverLayer
                             anchors.fill: parent
 
-                            layer.enabled: true
+                            layer.enabled: dockWindow.visible && coverBox.visible && cover.status === Image.Ready
                             layer.smooth: true
                             layer.mipmap: true
-                            layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * coverBox.texel * Math.max(2, Math.ceil(dockWindow.magMax)))),
-                                                       Math.max(1, Math.ceil(height * coverBox.texel * Math.max(2, Math.ceil(dockWindow.magMax)))))
+                            layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * coverBox.texel * (SettingsService.reducedEffects ? 1 : Math.max(2, Math.ceil(dockWindow.magMax))))),
+                                                       Math.max(1, Math.ceil(height * coverBox.texel * (SettingsService.reducedEffects ? 1 : Math.max(2, Math.ceil(dockWindow.magMax))))))
                             layer.effect: MultiEffect {
                                 maskEnabled: true
                                 maskSource: coverMask
@@ -3290,7 +3291,7 @@ PanelWindow {
                             anchors.fill: parent
                             visible: false
 
-                            layer.enabled: true
+                            layer.enabled: dockWindow.visible && coverBox.visible && cover.status === Image.Ready
                             layer.smooth: true
                             layer.mipmap: true
                             layer.textureSize: coverLayer.layer.textureSize

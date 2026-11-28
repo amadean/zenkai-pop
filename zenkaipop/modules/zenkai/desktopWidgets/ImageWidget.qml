@@ -619,7 +619,7 @@ PanelWindow {
                         anchors.margins: win.picPad
                         visible: false
 
-                        layer.enabled: true
+                        layer.enabled: win.round && win.ready
                         layer.smooth: true
                         layer.textureSize: picLayer.layer.textureSize
 

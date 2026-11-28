@@ -49,6 +49,7 @@ Item {
             width: 24
             height: 24
             opacity: ak.on ? 1 : 0.35
+            asynchronous: true
             source: IconCursorService.path(ak.iconName, "application-x-executable")
             fillMode: Image.PreserveAspectFit
             smooth: true
