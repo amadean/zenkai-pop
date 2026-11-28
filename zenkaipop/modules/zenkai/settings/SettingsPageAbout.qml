@@ -155,6 +155,39 @@ SettingsPage {
     }
 
     SectionCard {
+        title: "Links"
+        icon: "open_in_new"
+
+        SettingAction {
+            icon: "person"
+            label: "GitHub · zenyxsa"
+            detail: "github.com/zenyxsa"
+            onActivated: Qt.openUrlExternally("https://github.com/zenyxsa")
+        }
+
+        SettingAction {
+            icon: "code"
+            label: "Zenkai Pop Repository"
+            detail: "github.com/zenyxsa/zenkai-pop"
+            onActivated: Qt.openUrlExternally("https://github.com/zenyxsa/zenkai-pop")
+        }
+
+        SettingAction {
+            icon: "bug_report"
+            label: "Issues & Feedback"
+            detail: "github.com/zenyxsa/zenkai-pop/issues"
+            onActivated: Qt.openUrlExternally("https://github.com/zenyxsa/zenkai-pop/issues")
+        }
+
+        SettingAction {
+            icon: "menu_book"
+            label: "Documentation"
+            detail: "Setup, keybinds, and troubleshooting"
+            onActivated: Qt.openUrlExternally("https://github.com/zenyxsa/zenkai-pop#readme")
+        }
+    }
+
+    SectionCard {
         title: "Welcome tour"
 
         SettingAction {
