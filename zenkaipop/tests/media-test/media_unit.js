@@ -5,7 +5,7 @@ const locate = require("../lib/locate.js")
 const src = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaMath.js"), "utf8").replace(".pragma library", "")
 const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo, normalizeArtUrl, spotifyTrackUrl, localFilePath, toFileUrl, parseMprisMetadataReply, youtubeThumb, coverFetchArgs }")()
 const ownerSrc = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaOwner.js"), "utf8").replace(".pragma library", "")
-const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer, isMusicApp, shouldClaimOnEvent, selectFeaturedPlayer }")()
+const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer, isMusicApp, hasPlayerArt, isShadowedBrowserStub, shouldClaimOnEvent, selectFeaturedPlayer, onePerApp }")()
 
 let fails = 0
 const eq = (a, b, m) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) { fails++; console.log("FAIL " + m + "\n   got  " + x + "\n   want " + y) } }
@@ -88,9 +88,39 @@ ok(Owner.isMusicApp(spotifyPlaying) && Owner.isMusicApp(swiftifyPlaying) && Owne
 eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPlaying], null, P_PLAY, wpList, wpFolder), spotifyPlaying, "prefers Spotify over Chromium when both playing on start")
 eq(Owner.selectFeaturedPlayer([chromiumPaused, swiftifyPlaying], chromiumPaused, P_PLAY, wpList, wpFolder), swiftifyPlaying, "does not let paused Chromium hold widget while Swiftify is playing")
 eq(Owner.selectFeaturedPlayer([chromiumPlaying, spotifyPaused], spotifyPaused, P_PLAY, wpList, wpFolder), spotifyPaused, "keeps paused Spotify when background Chromium plays")
-ok(Owner.shouldClaimOnEvent(spotifyPlaying, chromiumPlaying, P_PLAY, false, wpList, wpFolder), "track change on Spotify claims active slot over Chromium without pause/play")
-ok(!Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, false, wpList, wpFolder), "background Chromium track event does not steal from playing Spotify")
-ok(Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, true, wpList, wpFolder), "explicit user Play in Chromium claims active slot")
+ok(Owner.shouldClaimOnEvent(spotifyPlaying, chromiumPlaying, P_PLAY, false, wpList, wpFolder, [chromiumPlaying, spotifyPlaying]), "track change on Spotify claims active slot over Chromium without pause/play")
+ok(!Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, false, wpList, wpFolder, [chromiumPlaying, spotifyPlaying]), "background Chromium track event does not steal from playing Spotify")
+ok(Owner.shouldClaimOnEvent(chromiumPlaying, spotifyPlaying, P_PLAY, true, wpList, wpFolder, [chromiumPlaying, spotifyPlaying]), "explicit user Play in Chromium claims active slot")
+
+// Real-world case: Chromium exposes BOTH chromium.instance<pid> (no art/url) AND plasma-browser-integration (with art + open.spotify.com)
+const chromiumStub = {
+    dbusName: "org.mpris.MediaPlayer2.chromium.instance3655",
+    desktopEntry: "chromium-browser",
+    identity: "Chromium",
+    trackTitle: "sweetheart • XYLØ",
+    trackArtUrl: "",
+    playbackState: P_PLAY,
+    metadata: { "mpris:trackid": "/org/chromium/MediaPlayer2/TrackList/Track123" }
+}
+const plasmaBridge = {
+    dbusName: "org.mpris.MediaPlayer2.plasma-browser-integration",
+    desktopEntry: "chromium-browser",
+    identity: "Chromium",
+    trackTitle: "sweetheart",
+    trackArtist: "XYLØ",
+    trackArtUrl: "file:///tmp/plasma-browser-integration_artwork_crUzhi.png",
+    playbackState: P_PLAY,
+    metadata: {
+        "kde:pid": 3655,
+        "xesam:url": "https://open.spotify.com/collection/tracks",
+        "mpris:artUrl": "file:///tmp/plasma-browser-integration_artwork_crUzhi.png"
+    }
+}
+ok(Owner.isShadowedBrowserStub(chromiumStub, [chromiumStub, plasmaBridge]), "shadows chromium.instance<pid> when plasma-browser-integration shares kde:pid")
+ok(!Owner.isShadowedBrowserStub(plasmaBridge, [chromiumStub, plasmaBridge]), "never shadows plasma-browser-integration itself")
+eq(Owner.selectFeaturedPlayer([chromiumStub, plasmaBridge], chromiumStub, P_PLAY, wpList, wpFolder), plasmaBridge, "selects plasma-browser-integration over bare chromium stub even if chromiumStub was lastStarted")
+ok(!Owner.shouldClaimOnEvent(chromiumStub, plasmaBridge, P_PLAY, true, wpList, wpFolder, [chromiumStub, plasmaBridge]), "chromium stub play toggle cannot steal from plasma-browser-integration")
+eq(Owner.onePerApp([chromiumStub, plasmaBridge], [], null, P_PLAY), [plasmaBridge], "onePerApp keeps plasma-browser-integration with cover art over bare chromium stub")
 
 if (fails) { console.log(fails + " failed"); process.exit(1) }
 console.log("media_unit: all passed")

@@ -161,7 +161,11 @@ DockCard {
         // which app is playing
         Rectangle {
             id: whoChip
-            readonly property string who: root.player && root.player.identity ? root.player.identity : ""
+            readonly property string who: {
+                if (root.source && /open\.spotify\.com/i.test(root.source.rawTrackUrl || ""))
+                    return "Spotify"
+                return root.player && root.player.identity ? root.player.identity : ""
+            }
             // room left for the name once the icon, the gap and the padding are taken off
             readonly property real maxTextW: titleBox.width - 16 - 18
             visible: who !== ""

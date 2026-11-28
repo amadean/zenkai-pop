@@ -225,8 +225,8 @@ Scope {
             root.probeStep = 0
             artProbeTimer.interval = 250
             artProbeTimer.restart()
-        } else if (!artProbeTimer.running && !dbusProbeProc.running && root.probeStep < 3) {
-            artProbeTimer.interval = root.probeStep === 0 ? 250 : (root.probeStep === 1 ? 500 : 850)
+        } else if (!artProbeTimer.running && !dbusProbeProc.running && root.probeStep < 4) {
+            artProbeTimer.interval = root.probeStep === 0 ? 250 : (root.probeStep === 1 ? 500 : (root.probeStep === 2 ? 800 : 1200))
             artProbeTimer.restart()
         }
     }
@@ -258,12 +258,12 @@ Scope {
 
     function advanceArtProbe() {
         root.probeStep++
-        const needMore = root.probeStep < 3
+        const needMore = root.probeStep < 4
             && (root.directArtUrl === ""
                 || (root.staleArtUrl !== "" && root.directArtUrl === root.staleArtUrl)
                 || MM.localFilePath(root.directArtUrl) !== "")
         if (needMore && root.player !== null) {
-            artProbeTimer.interval = root.probeStep === 1 ? 500 : 850
+            artProbeTimer.interval = root.probeStep === 1 ? 500 : (root.probeStep === 2 ? 800 : 1200)
             artProbeTimer.restart()
         }
     }
@@ -377,7 +377,8 @@ Scope {
                         MprisPlaybackState.Playing,
                         fromPlayToggle,
                         WallpaperService.activeWallpaperPaths,
-                        WallpaperService.directory))
+                        WallpaperService.directory,
+                        Mpris.players.values))
                     root.lastStarted = modelData
             }
 

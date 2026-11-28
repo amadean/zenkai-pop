@@ -66,8 +66,10 @@ ZenkaiPopup {
         const featured = root.source ? root.source.player : null
         const wps = WallpaperService.activeWallpaperPaths
         const dir = WallpaperService.directory
-        const live = Mpris.players.values.filter(pl =>
+        const all = Mpris.players.values
+        const live = all.filter(pl =>
             !Owner.isWallpaperPlayer(pl, wps, dir)
+            && !Owner.isShadowedBrowserStub(pl, all)
             && (pl.playbackState === MprisPlaybackState.Playing || (pl.trackTitle ?? "") !== ""))
         // One card per app: Zen, Chromium and mpv can report several players.
         const list = Owner.onePerApp(live, Hyprland.toplevels.values, featured, MprisPlaybackState.Playing)
@@ -121,6 +123,10 @@ ZenkaiPopup {
     function labelFor(pl) {
         if (!pl)
             return "Media"
+        const md = pl.metadata
+        const pageUrl = md && typeof md["xesam:url"] === "string" ? md["xesam:url"] : ""
+        if (/open\.spotify\.com/i.test(pageUrl))
+            return "Spotify"
         let raw = String(pl.identity ?? "")
         const info = Owner.resolve(pl, Hyprland.toplevels.values)
         if (info.viaFallback && info.matches.length > 0)

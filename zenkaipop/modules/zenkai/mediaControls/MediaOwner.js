@@ -46,15 +46,27 @@ function resolve(p, toplevels) {
     return { matches: [], viaFallback: false }
 }
 
+function hasPlayerArt(p) {
+    if (!p)
+        return false
+    if (p.trackArtUrl && String(p.trackArtUrl).trim() !== "")
+        return true
+    const md = p.metadata
+    return !!(md && typeof md["mpris:artUrl"] === "string" && md["mpris:artUrl"].trim() !== "")
+}
+
 // One app = one card. Players that live in the same app are merged into one,
-// keeping the featured one, else a playing one, else the first: Zen and
-// Chromium report several players (one per tab / window / instance), mpv one
-// per running instance. Apps are told apart by their window's class; a player
+// preferring the featured one, then ones with cover art, music apps, or playing:
+// Zen and Chromium report several players (one per tab / window / instance), mpv
+// one per running instance. Apps are told apart by their window's class; a player
 // with no window (Spotify closed to the tray, say) is grouped by its own name.
 function onePerApp(players, toplevels, featured, playingState) {
     const groups = {}
     const out = []
-    const score = q => (q === featured ? 2 : 0) + (q.playbackState === playingState ? 1 : 0)
+    const score = q => (q === featured ? 8 : 0)
+        + (hasPlayerArt(q) ? 4 : 0)
+        + (isMusicApp(q) ? 2 : 0)
+        + (q.playbackState === playingState ? 1 : 0)
     for (const p of players) {
         const info = resolve(p, toplevels)
         const key = info.matches.length > 0
@@ -122,22 +134,57 @@ function isMusicApp(p) {
     return false
 }
 
-function shouldClaimOnEvent(modelData, lastStarted, playingState, fromPlayToggle, wallpaperPaths, wallpaperFolder) {
+function isShadowedBrowserStub(p, players) {
+    if (!p || !Array.isArray(players))
+        return false
+    const dbus = String(p.dbusName || "")
+    if (!dbus || dbus.indexOf("plasma-browser-integration") !== -1)
+        return false
+    const pidMatch = dbus.match(/\.instance(\d+)$/)
+    const stubPid = pidMatch ? pidMatch[1] : ""
+    const stubHasArt = hasPlayerArt(p)
+    const stubTitle = String(p.trackTitle || "").toLowerCase()
+
+    for (let i = 0; i < players.length; i++) {
+        const other = players[i]
+        if (!other || other === p)
+            continue
+        const oDbus = String(other.dbusName || "")
+        if (oDbus.indexOf("plasma-browser-integration") === -1)
+            continue
+        const oMd = other.metadata
+        const oPid = oMd && oMd["kde:pid"] !== undefined ? String(oMd["kde:pid"]) : ""
+        if (stubPid !== "" && oPid !== "" && stubPid === oPid)
+            return true
+        const oTitle = String(other.trackTitle || "").toLowerCase()
+        if (!stubHasArt && hasPlayerArt(other) && other.playbackState === p.playbackState
+                && oTitle !== "" && stubTitle.indexOf(oTitle) !== -1)
+            return true
+    }
+    return false
+}
+
+function shouldClaimOnEvent(modelData, lastStarted, playingState, fromPlayToggle, wallpaperPaths, wallpaperFolder, allPlayers) {
     if (!modelData || isWallpaperPlayer(modelData, wallpaperPaths, wallpaperFolder))
+        return false
+    if (isShadowedBrowserStub(modelData, allPlayers))
         return false
     if (modelData.playbackState !== playingState)
         return false
-    if (!fromPlayToggle && !isMusicApp(modelData)
-            && lastStarted && lastStarted !== modelData
-            && lastStarted.playbackState === playingState
-            && isMusicApp(lastStarted))
+    const richNew = isMusicApp(modelData) || hasPlayerArt(modelData)
+    const richCur = lastStarted && (isMusicApp(lastStarted) || hasPlayerArt(lastStarted))
+    if (!fromPlayToggle && !richNew && lastStarted && lastStarted !== modelData
+            && lastStarted.playbackState === playingState && richCur)
         return false
     return true
 }
 
 function selectFeaturedPlayer(players, lastStarted, playingState, wallpaperPaths, wallpaperFolder) {
-    const list = (players || []).filter(p => !isWallpaperPlayer(p, wallpaperPaths, wallpaperFolder))
+    const all = players || []
+    const list = all.filter(p => !isWallpaperPlayer(p, wallpaperPaths, wallpaperFolder)
+        && !isShadowedBrowserStub(p, all))
     let playingMusic = null
+    let playingRich = null
     let playingAny = null
     let pausedMusic = null
     let pausedAny = null
@@ -146,9 +193,12 @@ function selectFeaturedPlayer(players, lastStarted, playingState, wallpaperPaths
         const p = list[i]
         const isPlay = p.playbackState === playingState
         const isMus = isMusicApp(p)
+        const hasArt = hasPlayerArt(p)
         if (isPlay) {
             if (playingAny === null)
                 playingAny = p
+            if (hasArt && playingRich === null)
+                playingRich = p
             if (isMus && playingMusic === null)
                 playingMusic = p
         } else if ((p.trackTitle ?? "") !== "") {
@@ -164,9 +214,11 @@ function selectFeaturedPlayer(players, lastStarted, playingState, wallpaperPaths
         if (p === lastStarted && (p.playbackState === playingState || (p.trackTitle ?? "") !== "")) {
             if (p.playbackState !== playingState && !isMusicApp(p) && playingMusic !== null)
                 return playingMusic
+            if (!isMusicApp(p) && !hasPlayerArt(p) && (playingMusic !== null || playingRich !== null))
+                return playingMusic ?? playingRich
             return p
         }
     }
 
-    return playingMusic ?? playingAny ?? pausedMusic ?? pausedAny
+    return playingMusic ?? playingRich ?? playingAny ?? pausedMusic ?? pausedAny
 }
