@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
 # get.sh: the one-command installer for Zenkai Pop.
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh)
 #
 # It downloads Zenkai Pop into a temporary folder, runs install.sh from there (so nobody
 # has to clone, chmod or cd), and cleans up afterwards. Everything after the script is
 # passed on to install.sh, for example:
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh) --dry-run
-#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh) --yes --hypr merge
+#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh) --dry-run
+#   bash <(curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh) --yes --hypr merge
 #
 # The "curl ... | bash -s -- --dry-run" form works too.
 #
 # Environment (all optional):
-#   SEKAIPOP_REF=<branch|tag>   what to install (default: main)
-#   SEKAIPOP_DIR=<folder>       keep the download there instead of a temporary folder
+#   ZENKAIPOP_REF=<branch|tag>   what to install (default: main)
+#   ZENKAIPOP_DIR=<folder>       keep the download there instead of a temporary folder
 #                               (it is updated on the next run; do not keep your own edits in it)
-#   SEKAIPOP_REPO=<git url>     install from a fork
+#   ZENKAIPOP_REPO=<git url>     install from a fork
 #
 # Run as your normal user, not root: install.sh calls sudo itself where it needs to.
 
 set -euo pipefail
 
-REPO=${SEKAIPOP_REPO:-https://github.com/zenyxsa/sekai-pop.git}
-REF=${SEKAIPOP_REF:-main}
-KEEP=${SEKAIPOP_DIR:-}
+REPO=${ZENKAIPOP_REPO:-https://github.com/zenyxsa/zenkai-pop.git}
+REF=${ZENKAIPOP_REF:-main}
+KEEP=${ZENKAIPOP_DIR:-}
 # A preview uses a disposable download even when a persistent checkout was configured.
 for a in "$@"; do
     case "$a" in --dry-run) KEEP= ;; --) break ;; esac
@@ -46,7 +46,7 @@ if [ -n "$KEEP" ]; then
     DIR=$KEEP
     mkdir -p "$DIR"
 else
-    DIR=$(mktemp -d "${TMPDIR:-/tmp}/sekaipop-XXXXXX")
+    DIR=$(mktemp -d "${TMPDIR:-/tmp}/zenkaipop-XXXXXX")
     trap 'rm -rf "$DIR"' EXIT
 fi
 
@@ -66,7 +66,7 @@ elif have curl && have tar; then
 else
     die "Need git, or curl and tar. On Arch:  sudo pacman -S git"
 fi
-[ -f "$DIR/install.sh" ] || die "The download has no install.sh: wrong SEKAIPOP_REF or SEKAIPOP_REPO?"
+[ -f "$DIR/install.sh" ] || die "The download has no install.sh: wrong ZENKAIPOP_REF or ZENKAIPOP_REPO?"
 chmod +x "$DIR/install.sh" "$DIR/install-deps.sh" "$DIR/check-deps.sh" 2>/dev/null || true
 
 # ---- install.sh asks questions with read: give it the real terminal, because under

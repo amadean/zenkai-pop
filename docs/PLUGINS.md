@@ -2,7 +2,7 @@
 
 A plugin is a desktop widget, an entry in the bar, or both, that lives in its own folder, usually
 its own repository, and plugs into the shell. It is for a widget that only makes sense for you: one that shows your own
-self-hosted app, needs its own API token, or would never belong in SekaiPop itself (issue #30).
+self-hosted app, needs its own API token, or would never belong in ZenkaiPop itself (issue #30).
 
 The shell does everything about **where** a widget is: placing it, dragging it, which monitor,
 copies on other monitors, on / off, Desktop Focus Mode, the shell scale, the pop in and out, its
@@ -20,13 +20,13 @@ in the bar, every bar edge and style, its pill, and the popup under it. The plug
 the README's [Plugins](../README.md#plugins)) and installs one with a key; From a URL installs any
 other plugin repository. About / Update > Plugins then updates them, goes back, pins and removes.
 That is [docs/PLUGIN-INSTALL.md](PLUGIN-INSTALL.md). On GitHub, plugins carry the topic
-[`sekaipop-plugin`](https://github.com/topics/sekaipop-plugin).
+[`zenkaipop-plugin`](https://github.com/topics/zenkaipop-plugin).
 
 **By hand**, as before (a plugin you are writing, say):
 
-1. Put its folder in `~/.config/sekaipop/plugins/` (or `$XDG_CONFIG_HOME/sekaipop/plugins/`),
+1. Put its folder in `~/.config/zenkaipop/plugins/` (or `$XDG_CONFIG_HOME/zenkaipop/plugins/`),
    for example with `git clone`. The folder name is the plugin's id.
-2. `qs -c sekaipop ipc call plugins reload` (or restart the shell).
+2. `qs -c zenkaipop ipc call plugins reload` (or restart the shell).
 3. Right-click the desktop, **Edit Desktop**, and click the plugin's tile on the shelf. It sits
    after the built-in widgets.
 
@@ -36,7 +36,7 @@ plugin to change its settings. It has **Reload** and **Open the folder** too. A 
 widget in Edit Desktop has a **Settings** key that opens it there (docs/PLUGIN-SETTINGS.md).
 
 To update a plugin, `git pull` in its folder and reload. To remove it, delete the folder. Its saved
-state (spot, on / off, settings) stays in `~/.local/state/sekaipop/plugins/<id>.json` until you
+state (spot, on / off, settings) stays in `~/.local/state/zenkaipop/plugins/<id>.json` until you
 delete that too.
 
 A folder that is not a working plugin is skipped, never loaded half-broken. The shell sends one
@@ -45,17 +45,17 @@ notification saying why; `ipc call plugins list` and the Plugins card in Setting
 ### Commands
 
 ```sh
-qs -c sekaipop ipc call plugins list                   # every plugin, on / off, and why one was skipped
-qs -c sekaipop ipc call plugins reload                 # look in the folder again, read secret files again
-qs -c sekaipop ipc call plugins toggle <id>            # also: show <id>, hide <id>
-qs -c sekaipop ipc call plugins set <id> <key> <value> # change a setting
-qs -c sekaipop ipc call plugins resetPosition <id>     # if it ends up off-screen
-qs -c sekaipop ipc call plugins settings <id>          # open Settings > Desktop > Plugins on it
-qs -c sekaipop ipc call plugins bar <id> on            # its bar entry: on, off or toggle
-qs -c sekaipop ipc call plugins popup <id>             # open / close its popup (for a keybind)
-qs -c sekaipop ipc call plugins install <owner/repo>   # and check, update, goback, pin, remove,
+qs -c zenkaipop ipc call plugins list                   # every plugin, on / off, and why one was skipped
+qs -c zenkaipop ipc call plugins reload                 # look in the folder again, read secret files again
+qs -c zenkaipop ipc call plugins toggle <id>            # also: show <id>, hide <id>
+qs -c zenkaipop ipc call plugins set <id> <key> <value> # change a setting
+qs -c zenkaipop ipc call plugins resetPosition <id>     # if it ends up off-screen
+qs -c zenkaipop ipc call plugins settings <id>          # open Settings > Desktop > Plugins on it
+qs -c zenkaipop ipc call plugins bar <id> on            # its bar entry: on, off or toggle
+qs -c zenkaipop ipc call plugins popup <id>             # open / close its popup (for a keybind)
+qs -c zenkaipop ipc call plugins install <owner/repo>   # and check, update, goback, pin, remove,
                                                        # restore, open: docs/PLUGIN-INSTALL.md
-qs -c sekaipop ipc call desktopedit movewidget plugin:<id> DP-2
+qs -c zenkaipop ipc call desktopedit movewidget plugin:<id> DP-2
 ```
 
 ## Writing one
@@ -395,18 +395,18 @@ when worn.
 
 | File                                                         | What it does                                                                                                     |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `sekaipop/services/PluginService.qml`                        | Finds the plugins at start-up and on `reload`, checks them, makes one `PluginState` each, the `plugins` ipc, and the bar modules the plugins add (`barModules`). |
-| `sekaipop/services/PluginState.qml`                          | One plugin's spot, on / off (desktop and bar), settings and secrets, shaped like a widget's service; makes its `Service.qml` and keeps `working` / `wanted`. |
-| `sekaipop/services/BarLayoutService.qml`                     | The bar's modules, the plugins' included: their place, and their on / off through `masterOn` / `setMaster`.      |
-| `sekaipop/modules/sekai/bar/PluginBarItem.qml`               | A plugin's entry in the bar: the pill, the left click, the hover tag, and the bar entry's `host`.               |
-| `sekaipop/modules/sekai/bar/PluginPopup.qml`                 | A plugin's popup: the shell's popup card (`SekaiPopup.qml`) with `Popup.qml` on its face, and the popup's `host`. |
-| `sekaipop/modules/sekai/bar/Status_Bar.qml`, `Bar.qml`       | One `PluginBarItem` per plugin entry, placed by the layout like a built-in pill; one `PluginPopup` each, one popup open at a time. |
-| `sekaipop/modules/common/functions/PluginManifest.js`        | The manifest rules (`API_VERSION`, `parse`, settings, saved state). Pure functions, tested in node.             |
-| `sekaipop/modules/common/functions/PluginForm.js`            | What Settings shows of a plugin: the form, the labels, skip reasons in plain words. Pure functions, tested in node. |
-| `sekaipop/modules/sekai/settings/SettingsPluginsCard.qml`    | Settings > Desktop > Plugins, with `PluginRow`, `PluginEditor`, `PluginSettingRow` and `PluginSecretRow`.          |
-| `sekaipop/scripts/state/plugin-state.sh`                     | Lists the plugin folders and the QML files in each, saves and loads state, reads secret files.                   |
-| `sekaipop/modules/sekai/desktopWidgets/PluginWidgetHost.qml` | The window: placement, dragging, Edit Desktop, Focus Mode, the frame, and the `host` object.                     |
-| `sekaipop/shell.qml`                                         | One `PluginWidgetHost` per plugin, and one per copy on another monitor.                                          |
+| `zenkaipop/services/PluginService.qml`                        | Finds the plugins at start-up and on `reload`, checks them, makes one `PluginState` each, the `plugins` ipc, and the bar modules the plugins add (`barModules`). |
+| `zenkaipop/services/PluginState.qml`                          | One plugin's spot, on / off (desktop and bar), settings and secrets, shaped like a widget's service; makes its `Service.qml` and keeps `working` / `wanted`. |
+| `zenkaipop/services/BarLayoutService.qml`                     | The bar's modules, the plugins' included: their place, and their on / off through `masterOn` / `setMaster`.      |
+| `zenkaipop/modules/zenkai/bar/PluginBarItem.qml`               | A plugin's entry in the bar: the pill, the left click, the hover tag, and the bar entry's `host`.               |
+| `zenkaipop/modules/zenkai/bar/PluginPopup.qml`                 | A plugin's popup: the shell's popup card (`ZenkaiPopup.qml`) with `Popup.qml` on its face, and the popup's `host`. |
+| `zenkaipop/modules/zenkai/bar/Status_Bar.qml`, `Bar.qml`       | One `PluginBarItem` per plugin entry, placed by the layout like a built-in pill; one `PluginPopup` each, one popup open at a time. |
+| `zenkaipop/modules/common/functions/PluginManifest.js`        | The manifest rules (`API_VERSION`, `parse`, settings, saved state). Pure functions, tested in node.             |
+| `zenkaipop/modules/common/functions/PluginForm.js`            | What Settings shows of a plugin: the form, the labels, skip reasons in plain words. Pure functions, tested in node. |
+| `zenkaipop/modules/zenkai/settings/SettingsPluginsCard.qml`    | Settings > Desktop > Plugins, with `PluginRow`, `PluginEditor`, `PluginSettingRow` and `PluginSecretRow`.          |
+| `zenkaipop/scripts/state/plugin-state.sh`                     | Lists the plugin folders and the QML files in each, saves and loads state, reads secret files.                   |
+| `zenkaipop/modules/zenkai/desktopWidgets/PluginWidgetHost.qml` | The window: placement, dragging, Edit Desktop, Focus Mode, the frame, and the `host` object.                     |
+| `zenkaipop/shell.qml`                                         | One `PluginWidgetHost` per plugin, and one per copy on another monitor.                                          |
 | `EditMode.qml`, `PresetWidgets.qml`                          | A plugin is `plugin:<id>`: the shelf (`shelfList`), adding, removing and copying, and presets (`PresetWidgets.all`). |
 
 Because each plugin's `PluginState` has the same shape as a built-in widget's service (`loaded`,
@@ -428,8 +428,8 @@ The manifest fields and the `host` object above are a promise to plugins written
 ### Tests
 
 ```sh
-node sekaipop/tests/plugin-test/manifest_unit.js      # manifest, settings, state, wiring, the example
-node sekaipop/tests/plugin-test/form_unit.js          # what Settings shows: the form, labels, skip reasons
-sh sekaipop/tests/plugin-test/plugin_state_test.sh     # the state script, against a throwaway folder
-node sekaipop/tests/preset-widgets-test/registry_unit.js
+node zenkaipop/tests/plugin-test/manifest_unit.js      # manifest, settings, state, wiring, the example
+node zenkaipop/tests/plugin-test/form_unit.js          # what Settings shows: the form, labels, skip reasons
+sh zenkaipop/tests/plugin-test/plugin_state_test.sh     # the state script, against a throwaway folder
+node zenkaipop/tests/preset-widgets-test/registry_unit.js
 ```

@@ -1,7 +1,7 @@
 # The Apps screen's order: A to Z, or most used
 
 The Apps screen can list the apps you open most first, instead of A to Z. Issue
-[#94](https://github.com/zenyxsa/sekai-pop/issues/94).
+[#94](https://github.com/zenyxsa/zenkai-pop/issues/94).
 
 ## Using it
 
@@ -11,7 +11,7 @@ The Apps screen can list the apps you open most first, instead of A to Z. Issue
   app you have never opened (or not for months) follows, A to Z.
 - Searching still ranks by how well the name matches. *Most used* only decides between two
   equally good matches, so with Firefox opened daily, typing `f` puts it before Files.
-- From a script: `qs -c sekaipop ipc call options set launcher.order used` (or `az`).
+- From a script: `qs -c zenkaipop ipc call options set launcher.order used` (or `az`).
 
 ## What counts
 
@@ -33,7 +33,7 @@ store keeps at most 200 apps.
 
 ## Where it lives
 
-- `~/.local/state/sekaipop/app-usage.json` (`$XDG_STATE_HOME` if set):
+- `~/.local/state/zenkaipop/app-usage.json` (`$XDG_STATE_HOME` if set):
   `{ "<desktop id>": { "s": <score>, "t": <ms of the last launch> } }`. Deleting it starts
   over. Switching back to *A to Z* keeps counting, so *Most used* is ready when you come back.
 - `modules/common/functions/AppUsage.js`: the score, the order and the file format (no QML;
@@ -41,5 +41,5 @@ store keeps at most 200 apps.
 - `services/AppSource.qml`: counts in `launch()`, loads and saves through
   `scripts/state/app-usage-state.sh`, and hands the grid `ordered`. `rankEntries()` uses
   the score to break ties.
-- `modules/sekai/launcher/LauncherFace.qml`: the grid shows `source.ordered` while nothing
+- `modules/zenkai/launcher/LauncherFace.qml`: the grid shows `source.ordered` while nothing
   is typed.

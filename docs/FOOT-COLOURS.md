@@ -1,8 +1,8 @@
 # foot's colours and its section names
 
 Settings > Desktop > App colours > foot writes the theme's colours to
-`~/.config/foot/sekaipop-colors.ini` and puts `include=` to it at the top of
-`~/.config/foot/foot.ini` (`sekaipop/scripts/theming/app-theme.sh`, `foot_apply`). Revert
+`~/.config/foot/zenkaipop-colors.ini` and puts `include=` to it at the top of
+`~/.config/foot/foot.ini` (`zenkaipop/scripts/theming/app-theme.sh`, `foot_apply`). Revert
 removes both.
 
 ## Which section the colours go in
@@ -17,7 +17,7 @@ foot changed the name of its colours section:
 
 A file with only `[colors]` made every new foot window print that error, and editing the file
 by hand didn't last, because it is rewritten with each theme change (issue
-[#158](https://github.com/zenyxsa/sekai-pop/issues/158)). No one file works for every foot,
+[#158](https://github.com/zenyxsa/zenkai-pop/issues/158)). No one file works for every foot,
 so `foot_sections` reads `foot --version` each time the colours are written:
 
 - **1.26 or later**: the same colours under both `[colors-dark]` and `[colors-light]`. foot
@@ -36,6 +36,6 @@ once.
 
 ## Checking it
 
-`sh sekaipop/tests/app-theme-test/foot_sections_test.sh` runs the real script against a
+`sh zenkaipop/tests/app-theme-test/foot_sections_test.sh` runs the real script against a
 stand-in `foot` that prints a version line (1.26, 2.0, 1.25, 1.9, garbage, none). With a real
 foot, `foot -c ~/.config/foot/foot.ini --check-config` says whether the config is valid.

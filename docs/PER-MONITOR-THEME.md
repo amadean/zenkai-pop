@@ -3,7 +3,7 @@
 Each monitor can wear its own theme on what sits on it: the bar and its popups, the dock,
 the desktop widgets, the Quick Panel / Settings phone when it opens there. Apps (GTK, Qt,
 the terminal, window borders) keep the one theme, since that is set session-wide.
-Issue [#29](https://github.com/zenyxsa/sekai-pop/issues/29).
+Issue [#29](https://github.com/zenyxsa/zenkai-pop/issues/29).
 
 ## Using it
 
@@ -23,7 +23,7 @@ Issue [#29](https://github.com/zenyxsa/sekai-pop/issues/29).
   wears the main colours.
 - The choices are saved (setting `theme.screens`, `{ monitor: theme }`) and carried by
   desktop presets.
-- `qs -c sekaipop ipc call theme screens` says what each monitor wears;
+- `qs -c zenkaipop ipc call theme screens` says what each monitor wears;
   `ipc call theme screen <monitor> <theme>` sets one (`""` to follow the main monitor).
 
 ## How it works
@@ -39,7 +39,7 @@ Issue [#29](https://github.com/zenyxsa/sekai-pop/issues/29).
 - **Every file drawn on a monitor** reads `mt` instead of `Theme`:
   `readonly property var mt: Theme.of(QsWindow.window)` in an Item, `Theme.of(screen)` in a
   PanelWindow's own file, `Theme.of(host.parentWindow)` in the bar popups' frame
-  (`SekaiPopup.qml`). An inline component declares its own; a file whose root is another
+  (`ZenkaiPopup.qml`). An inline component declares its own; a file whose root is another
   converted file inherits it. A QML property can't start with a capital, hence `mt`.
 - **`ScreenThemes.js`**: which monitor wears what, where a pick goes, who needs a matugen run
   of their own (pure, unit-tested).

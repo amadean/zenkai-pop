@@ -40,10 +40,10 @@ In Edit Desktop the framer sits over the stage and the tray stays, its hints say
 framing does; anywhere else it opens over the desktop on the monitor you were using.
 
 ```sh
-qs -c sekaipop ipc call pictures pick banner|avatar|phone      # the chooser (then the framer)
-qs -c sekaipop ipc call pictures frame banner|avatar|phone     # the framer
-qs -c sekaipop ipc call pictures unframe banner|avatar|phone   # back to centred
-qs -c sekaipop ipc call pictures close                         # close the framer (as Cancel)
+qs -c zenkaipop ipc call pictures pick banner|avatar|phone      # the chooser (then the framer)
+qs -c zenkaipop ipc call pictures frame banner|avatar|phone     # the framer
+qs -c zenkaipop ipc call pictures unframe banner|avatar|phone   # back to centred
+qs -c zenkaipop ipc call pictures close                         # close the framer (as Cancel)
 ```
 
 ## How it works
@@ -66,15 +66,15 @@ qs -c sekaipop ipc call pictures close                         # close the frame
   `LauncherLcd` (which keeps its 2400 px ceiling). The banner's and the phone's ink samplers
   measure the framed part, so the text colour follows the framing.
 - **A new pick is pending** until the framer closes (`PanelImages.pending`): `pick-image.sh`
-  keeps the copy it replaces (`SEKAIPOP_PICK_KEEP=1`), Done drops that one, Cancel drops the new
+  keeps the copy it replaces (`ZENKAIPOP_PICK_KEEP=1`), Done drops that one, Cancel drops the new
   one (`pick-image.sh drop <path>`, only ever a `<kind>-*` file in the data folder). A pick left
   unsettled by a shell stopping mid-framer is tidied at the next start (`load` keeps the newest).
 - **Rounded clips** are `modules/common/widgets/RoundClip.qml`, a Quickshell `ClippingRectangle`
   with per-corner radii. A masked layer (MultiEffect) was tried first: one inside another (the
   slot in the work area, the thumbnails in the tray) drew square.
-- **The UI**: `modules/sekai/framing/FramerCard.qml` (the card), `FramerWindow.qml` (one per
+- **The UI**: `modules/zenkai/framing/FramerCard.qml` (the card), `FramerWindow.qml` (one per
   monitor, built only while framing: over the stage in Edit Desktop, full screen otherwise),
-  `modules/sekai/editMode/PicturesRow.qml` (the THEME board's pictures), the hover keys in
+  `modules/zenkai/editMode/PicturesRow.qml` (the THEME board's pictures), the hover keys in
   `QuickPanelFace.qml`, and the state in `PanelImages.qml` (`framingFor`, `setFraming`, `frame`,
   `closeFramer`).
 

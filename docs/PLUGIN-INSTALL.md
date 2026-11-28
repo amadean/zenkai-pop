@@ -2,7 +2,7 @@
 
 Settings > About / Update holds the plugins' own update and a way to get new ones, under the
 shell's update: the core of [hako](https://github.com/masshirodev/hako.ranma), the plugin manager
-of ranma. The design is the "Get and update plugins" page of the shared SekaiPop canvas (its
+of ranma. The design is the "Get and update plugins" page of the shared ZenkaiPop canvas (its
 notes pm1 to pm4 are the decisions); this file says how it became code, where it departs from it,
 and what it does not do yet. Writing a plugin is `docs/PLUGINS.md`.
 
@@ -26,25 +26,25 @@ Where each plugin came from decides what can be done to it:
 
 | File                                                        | What it does                                                                 |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `plugins.json` (the repository's root)                      | the reviewed list: `repo`, `description`, `tags`, `needs`, `sekaipop` (the oldest it works with) |
-| `sekaipop/scripts/state/plugin-repos.sh`                    | everything git and the network: fetch the list, look, install (with progress), link, check, update, go back, remove, the lockfile |
-| `sekaipop/modules/common/functions/PluginRepos.js`          | the rules: the list and its search, a typed source, where a plugin came from, the lockfile, updates, the notice, the words on the rows |
-| `sekaipop/services/PluginRepoService.qml`                   | the state and the jobs (one at a time, a queue), the timed check and the notification |
-| `sekaipop/modules/sekai/settings/SettingsPluginsUpdate.qml` | About > Plugins, with `PluginUpdateBox`, `PluginInstalledRow`, `PluginSourcePanel` (+ `PluginSourceRow`), `PluginRemoveAsk` |
-| `sekaipop/modules/sekai/settings/SettingsGetPlugins.qml`    | About > Get plugins, with `PluginListEntry`, `PluginField`, `PluginNote`, `PluginMeter` |
+| `plugins.json` (the repository's root)                      | the reviewed list: `repo`, `description`, `tags`, `needs`, `zenkaipop` (the oldest it works with) |
+| `zenkaipop/scripts/state/plugin-repos.sh`                    | everything git and the network: fetch the list, look, install (with progress), link, check, update, go back, remove, the lockfile |
+| `zenkaipop/modules/common/functions/PluginRepos.js`          | the rules: the list and its search, a typed source, where a plugin came from, the lockfile, updates, the notice, the words on the rows |
+| `zenkaipop/services/PluginRepoService.qml`                   | the state and the jobs (one at a time, a queue), the timed check and the notification |
+| `zenkaipop/modules/zenkai/settings/SettingsPluginsUpdate.qml` | About > Plugins, with `PluginUpdateBox`, `PluginInstalledRow`, `PluginSourcePanel` (+ `PluginSourceRow`), `PluginRemoveAsk` |
+| `zenkaipop/modules/zenkai/settings/SettingsGetPlugins.qml`    | About > Get plugins, with `PluginListEntry`, `PluginField`, `PluginNote`, `PluginMeter` |
 | `PluginRow.qml`, `SettingsPluginsCard.qml`                  | Desktop > Plugins: the source line, the behind badge, Update in About         |
 | `plugin-state.sh scan`, `PluginManifest.splitScan`          | each plugin folder's link target, which is how where it came from is known    |
 
 Folders and files:
 
-- `~/.local/share/sekaipop/plugin-repos/<owner>/<repo>`: the clones (`$XDG_DATA_HOME`).
-- `~/.config/sekaipop/plugins/<id>`: a link per plugin folder of a clone (or your own folders).
-- `~/.config/sekaipop/plugins-lock.json`: every repository the shell installed, its commit, the
+- `~/.local/share/zenkaipop/plugin-repos/<owner>/<repo>`: the clones (`$XDG_DATA_HOME`).
+- `~/.config/zenkaipop/plugins/<id>`: a link per plugin folder of a clone (or your own folders).
+- `~/.config/zenkaipop/plugins-lock.json`: every repository the shell installed, its commit, the
   commit before its last update, pinned or not, reviewed or not, when, and its plugins.
-- `~/.cache/sekaipop/plugins-list.json`: the last copy of the list, shown offline with its age.
-- `~/.cache/sekaipop/plugin-updates-seen`: the batch of updates last announced.
+- `~/.cache/zenkaipop/plugins-list.json`: the last copy of the list, shown offline with its age.
+- `~/.cache/zenkaipop/plugin-updates-seen`: the batch of updates last announced.
 
-`SEKAIPOP_PLUGIN_LIST` points the list elsewhere (a fork's, or a `file://` one for a test).
+`ZENKAIPOP_PLUGIN_LIST` points the list elsewhere (a fork's, or a `file://` one for a test).
 
 ## How each action behaves
 
@@ -85,14 +85,14 @@ for the next look). Not the bar's Updates badge, which is system packages.
 ## Commands
 
 ```sh
-qs -c sekaipop ipc call plugins install <owner/repo | git URL>
-qs -c sekaipop ipc call plugins check
-qs -c sekaipop ipc call plugins update [<repo>]          # "" = every repository with an update
-qs -c sekaipop ipc call plugins goback <repo>
-qs -c sekaipop ipc call plugins pin <repo> on|off
-qs -c sekaipop ipc call plugins remove <repo> [keep|delete]
-qs -c sekaipop ipc call plugins restore
-qs -c sekaipop ipc call plugins open [get]               # Settings > About on Plugins (or Get plugins)
+qs -c zenkaipop ipc call plugins install <owner/repo | git URL>
+qs -c zenkaipop ipc call plugins check
+qs -c zenkaipop ipc call plugins update [<repo>]          # "" = every repository with an update
+qs -c zenkaipop ipc call plugins goback <repo>
+qs -c zenkaipop ipc call plugins pin <repo> on|off
+qs -c zenkaipop ipc call plugins remove <repo> [keep|delete]
+qs -c zenkaipop ipc call plugins restore
+qs -c zenkaipop ipc call plugins open [get]               # Settings > About on Plugins (or Get plugins)
 ```
 
 ## Adding a plugin to the list
@@ -100,7 +100,7 @@ qs -c sekaipop ipc call plugins open [get]               # Settings > About on P
 A pull request adding its entry to `plugins.json`, in order by repository, and the same plugin to
 the README's list (between `<!-- plugin-list -->` markers; a test checks they match). Before it is
 merged, someone reads the plugin's code: it does what its description says and nothing it does
-not say, it loads in this SekaiPop, and its repository has a license and a README.
+not say, it loads in this ZenkaiPop, and its repository has a license and a README.
 
 ## Where it departs from the handoff, and why
 

@@ -9,8 +9,8 @@ Its popup shows the same two on plates labelled CPU and RAM.
 | CPU | a chip, always the same | `memory` |
 | RAM | a pie that fills as the memory does, in six steps | `clock_loader_10` … `clock_loader_90` |
 
-The rules are in `sekaipop/modules/common/functions/LoadGlyphs.js` (`cpu()`, `ram(pct)`),
-shared by `modules/sekai/bar/ResourceIndicator.qml` (the pill, lying and standing) and
+The rules are in `zenkaipop/modules/common/functions/LoadGlyphs.js` (`cpu()`, `ram(pct)`),
+shared by `modules/zenkai/bar/ResourceIndicator.qml` (the pill, lying and standing) and
 `ResourcePopup.qml` (the plates).
 
 ## Why this way round
@@ -19,7 +19,7 @@ It used to be the other way: CPU had the stepping pie and RAM the chip. Material
 the chip is `memory`, which is how it got to RAM, but the picture is a processor (the shell's
 own `IconMap.js` maps it to `cpu` for the other icon set). A pie that fills reads as "how
 full", which is the question for memory. With no words on the bar, "CPU 9 %, RAM 21 %" read
-as the opposite (issue [#168](https://github.com/zenyxsa/sekai-pop/issues/168)).
+as the opposite (issue [#168](https://github.com/zenyxsa/zenkai-pop/issues/168)).
 
 ## The pie's steps
 
@@ -27,4 +27,4 @@ Material Symbols Rounded only has the `clock_loader` pie in six steps (10, 20, 4
 90), so the percent snaps to the closest one, with the switch at the midpoints 15, 30, 50,
 70 and 85. Either icon turns red at 90 % (`cpuHot` / `memHot`).
 
-`node sekaipop/tests/resource-test/load_glyphs_test.js` checks the rules and both files.
+`node zenkaipop/tests/resource-test/load_glyphs_test.js` checks the rules and both files.

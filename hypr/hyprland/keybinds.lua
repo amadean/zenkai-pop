@@ -1,4 +1,4 @@
--- Keybinds. Shell binds call `qs -c sekaipop ipc call <target> <function>` (QS_IPC, variables.lua).
+-- Keybinds. Shell binds call `qs -c zenkaipop ipc call <target> <function>` (QS_IPC, variables.lua).
 -- The shell's cheat sheet (ipc call cheatsheet toggle) reads them back from Hyprland. Hyprland's
 -- Lua config reports every bind as "__lua", so the cheat sheet can only know what a bind is from
 -- its description, written as "Group: sentence":
@@ -7,8 +7,8 @@
 --   "Windows (more): Close window" -> same, but only after "+N more" (alternate keys and extras)
 -- Binds with the same group, modifiers and sentence fold into one row (the four arrows, 1..0).
 -- Hardware keys (XF86...) need no description: the cheat sheet names them by the key.
--- Add or change binds in custom/keybinds.lua, not here. SekaiPop's own binds can also be
--- changed in the keybinds panel (Settings > Hyprland > Keybinds), which writes its changes to sekaipop_overrides.lua; it finds
+-- Add or change binds in custom/keybinds.lua, not here. ZenkaiPop's own binds can also be
+-- changed in the keybinds panel (Settings > Hyprland > Keybinds), which writes its changes to zenkaipop_overrides.lua; it finds
 -- them by these descriptions, so keep the sentences as they are.
 
 local ipcCall = QS_IPC

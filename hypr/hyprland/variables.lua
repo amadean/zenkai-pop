@@ -1,10 +1,10 @@
 -- Default variables. Override them in ~/.config/hypr/custom/variables.lua.
 
 -- The folder inside ~/.config/quickshell that holds the shell.
-qsConfig = "sekaipop"
+qsConfig = "zenkaipop"
 hl.env("qsConfig", qsConfig) -- for custom files and scripts that still say $qsConfig
 
--- `qs -c sekaipop ipc call <target> <function>`: how every shell keybind talks to the shell.
+-- `qs -c zenkaipop ipc call <target> <function>`: how every shell keybind talks to the shell.
 QS = "qs -c " .. qsConfig
 QS_IPC = QS .. " ipc call "
 

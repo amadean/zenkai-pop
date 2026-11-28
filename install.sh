@@ -3,19 +3,19 @@
 #
 # What it does:
 #   1. dependencies   packages, fonts, services, groups     (runs install-deps.sh)
-#   2. the rice       copied to ~/.config/quickshell/sekaipop
+#   2. the rice       copied to ~/.config/quickshell/zenkaipop
 #   3. Hyprland       a ready configuration in ~/.config/hypr (keybinds, rules, autostart),
 #                     so after a re-login the shell simply starts. monitors.lua is not shipped:
 #                     your own is kept, otherwise one is made for the screens connected now.
-# Your old Hyprland config is never deleted: it is moved to ~/.config/hypr.sekaipop-backup-<time>
+# Your old Hyprland config is never deleted: it is moved to ~/.config/hypr.zenkaipop-backup-<time>
 # and  ./install.sh --restore  puts it back.
 #
 # Usage:  ./install.sh [options] [-- options for install-deps.sh]
 #   --dry-run           show what would happen, change nothing
 #   --yes               no questions
-#   --rice DIR          the sekaipop folder (default: ./sekaipop next to this script)
+#   --rice DIR          the zenkaipop folder (default: ./zenkaipop next to this script)
 #   --hypr MODE         full   = install the preconfigured Hyprland config (default for a new setup)
-#                       merge  = keep YOUR config, only add a small sekaipop_session file to it
+#                       merge  = keep YOUR config, only add a small zenkaipop_session file to it
 #                       skip   = do not touch Hyprland at all
 #   --kitty MODE        keep   = keep the current Kitty theme choice
 #                       enable = opt in to Zenkai Pop's Kitty colours after validation
@@ -100,7 +100,7 @@ ver_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }   
 
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 HYPR_DEST="$CFG/hypr"
-QS_DEST="$CFG/quickshell/sekaipop"
+QS_DEST="$CFG/quickshell/zenkaipop"
 TS=$(date +%Y%m%d-%H%M%S)
 hypr_running() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && have hyprctl && hyprctl version >/dev/null 2>&1; }
 
@@ -108,8 +108,8 @@ banner "Zenkai Pop installer" "Quickshell + Hyprland desktop"
 
 if [ "$RESTORE_KITTY" = 1 ]; then
     step "Restoring Kitty colours"
-    KITTY_THEME="$HERE/sekaipop/scripts/theming/app-theme.sh"
-    if [ ! -f "$KITTY_THEME" ] || [ ! -f "$HERE/sekaipop/scripts/theming/kitty-theme.py" ]; then
+    KITTY_THEME="$HERE/zenkaipop/scripts/theming/app-theme.sh"
+    if [ ! -f "$KITTY_THEME" ] || [ ! -f "$HERE/zenkaipop/scripts/theming/kitty-theme.py" ]; then
         echo "The bundled Kitty helper is missing. Run --restore-kitty from a complete current Zenkai Pop checkout." >&2
         exit 1
     fi
@@ -124,25 +124,25 @@ if [ "$RESTORE" = 1 ] && [ "$HYPR" = skip ]; then
     exit 2
 fi
 
-# Anything left from when SekaiPop was called pjsekai (settings, presets, app-colour blocks, the
+# Anything left from when ZenkaiPop was called pjsekai (settings, presets, app-colour blocks, the
 # Hyprland overrides file and backups) is moved to the new name first, respecting --hypr skip.
-if [ -f "$HERE/sekaipop/scripts/system/migrate-from-pjsekai.sh" ]; then
+if [ -f "$HERE/zenkaipop/scripts/system/migrate-from-pjsekai.sh" ]; then
     MIGRATE_FLAGS=()
     [ "$DRY" = 1 ] && MIGRATE_FLAGS+=(--dry-run)
     [ "$HYPR" = skip ] && MIGRATE_FLAGS+=(--skip-hypr)
-    sh "$HERE/sekaipop/scripts/system/migrate-from-pjsekai.sh" "${MIGRATE_FLAGS[@]}"
+    sh "$HERE/zenkaipop/scripts/system/migrate-from-pjsekai.sh" "${MIGRATE_FLAGS[@]}"
 fi
 
 # ------------------------------------------------------------------ --restore
 if [ "$RESTORE" = 1 ]; then
     step "Restoring your previous Hyprland config"
-    last=$(ls -d "$CFG"/hypr.sekaipop-backup-* 2>/dev/null | sort | tail -1)
-    [ -n "$last" ] || { echo "No backup of your own config found (looked for $CFG/hypr.sekaipop-backup-*)." >&2
-        [ -d "$CFG/hypr.sekaipop-previous" ] && echo "There is $CFG/hypr.sekaipop-previous: the sekaipop config from before the last update." >&2
+    last=$(ls -d "$CFG"/hypr.zenkaipop-backup-* 2>/dev/null | sort | tail -1)
+    [ -n "$last" ] || { echo "No backup of your own config found (looked for $CFG/hypr.zenkaipop-backup-*)." >&2
+        [ -d "$CFG/hypr.zenkaipop-previous" ] && echo "There is $CFG/hypr.zenkaipop-previous: the zenkaipop config from before the last update." >&2
         exit 1; }
     info "backup: $last"
-    ask "Put it back as $HYPR_DEST (the current one is kept as hypr.sekaipop-replaced-$TS)?" || exit 0
-    [ -e "$HYPR_DEST" ] && run mv "$HYPR_DEST" "$CFG/hypr.sekaipop-replaced-$TS"
+    ask "Put it back as $HYPR_DEST (the current one is kept as hypr.zenkaipop-replaced-$TS)?" || exit 0
+    [ -e "$HYPR_DEST" ] && run mv "$HYPR_DEST" "$CFG/hypr.zenkaipop-replaced-$TS"
     run cp -a "$last" "$HYPR_DEST"
     ok "done. Reload Hyprland (or log out and in) to use it."
     exit 0
@@ -155,13 +155,13 @@ step "Checking the system"
 
 # the rice
 if [ -z "$RICE" ]; then
-    for c in "$HERE/sekaipop" "$HERE/../sekaipop" "$HERE"; do
+    for c in "$HERE/zenkaipop" "$HERE/../zenkaipop" "$HERE"; do
         [ -f "$c/shell.qml" ] && { RICE=$c; break; }
     done
 fi
 if [ -z "$RICE" ] || [ ! -f "$RICE/shell.qml" ]; then
-    echo "Could not find the sekaipop folder (the one with shell.qml)." >&2
-    echo "Put it next to install.sh, or pass:  --rice /path/to/sekaipop" >&2
+    echo "Could not find the zenkaipop folder (the one with shell.qml)." >&2
+    echo "Put it next to install.sh, or pass:  --rice /path/to/zenkaipop" >&2
     exit 1
 fi
 RICE=$(cd "$RICE" && pwd)
@@ -182,18 +182,18 @@ if [ "$HYPR" = auto ]; then
     HYPR=full
     if [ "$HAVE_CFG" = 1 ]; then
         if grep -qsE '(Zenkai ?Pop|SekaiPop)( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null; then
-            info "your Hyprland config is already the sekaipop one: it will be updated (your custom/ folder is kept)"
+            info "your Hyprland config is already the zenkaipop one: it will be updated (your custom/ folder is kept)"
         else
             warn "you already have a Hyprland config in $HYPR_DEST."
-            info "'full' replaces it with the sekaipop one (keybinds, rules, autostart). Yours is moved to"
-            info "$CFG/hypr.sekaipop-backup-$TS and  ./install.sh --restore  puts it back."
-            ask "Replace it? (n = keep yours and only add the small sekaipop_session file)" || HYPR=merge
+            info "'full' replaces it with the zenkaipop one (keybinds, rules, autostart). Yours is moved to"
+            info "$CFG/hypr.zenkaipop-backup-$TS and  ./install.sh --restore  puts it back."
+            ask "Replace it? (n = keep yours and only add the small zenkaipop_session file)" || HYPR=merge
         fi
     fi
 fi
 if [ "$HYPR" = full ] && [ -n "$HV" ] && ! ver_ge "$HV" 0.55; then
     warn "Hyprland $HV is older than 0.55, which is the first with the Lua config this installer writes."
-    warn "Falling back to 'merge' (your hyprlang config stays; a small sekaipop_session.conf is added)."
+    warn "Falling back to 'merge' (your hyprlang config stays; a small zenkaipop_session.conf is added)."
     HYPR=merge
 fi
 info "Hyprland config mode: $HYPR"
@@ -205,7 +205,7 @@ if [ "$NODEPS" = 0 ]; then
     [ "$DRY" = 1 ] && FLAGS+=(--dry-run)
     [ "$YES" = 1 ] && FLAGS+=(--yes)
     [ "$HYPR" != merge ] && FLAGS+=(--no-session)    # full/skip handle the session themselves
-    SEKAIPOP_FULL_INSTALL=1 bash "$HERE/install-deps.sh" "${FLAGS[@]}" "${DEPS_ARGS[@]}" || fail "install-deps.sh reported problems (see above)"
+    ZENKAIPOP_FULL_INSTALL=1 bash "$HERE/install-deps.sh" "${FLAGS[@]}" "${DEPS_ARGS[@]}" || fail "install-deps.sh reported problems (see above)"
 
     if [ "$HYPR" = full ] && have pacman; then
         # used by the keybinds / autostart of the preconfigured config
@@ -326,7 +326,7 @@ best_mode() { # best_mode <output> <WxH>  ->  prints WxH@Hz (highest Hz offered 
 }
 
 gen_monitors_lua() { # gen_monitors_lua <file>
-    local out=$1 dir=${SEKAIPOP_DRM_DIR:-/sys/class/drm} d n st m b names=()
+    local out=$1 dir=${ZENKAIPOP_DRM_DIR:-/sys/class/drm} d n st m b names=()
     for d in "$dir"/card*-*; do
         [ -e "$d/status" ] || continue
         st=$(cat "$d/status" 2>/dev/null)
@@ -335,7 +335,7 @@ gen_monitors_lua() { # gen_monitors_lua <file>
         names+=("$n")
     done
     {
-        printf '%s\n' '-- Made by the sekaipop installer for the screens found at install time.'
+        printf '%s\n' '-- Made by the zenkaipop installer for the screens found at install time.'
         printf '%s\n' "-- Change it in the shell's Settings > Hyprland > Displays, or with nwg-displays."
         printf '%s\n' '-- Outputs that are not listed here are set up by Hyprland itself (preferred mode, auto position).'
         if [ "${#names[@]}" -eq 0 ]; then
@@ -359,28 +359,28 @@ step "3. Hyprland"
 # Re-running the installer on a config that is already ours only keeps one rolling "previous" copy,
 # so it can never push your original out of reach.
 OURS=0; grep -qsE '(Zenkai ?Pop|SekaiPop)( \(pjsekai\))?: Hyprland configuration' "$HYPR_DEST/hyprland.lua" 2>/dev/null && OURS=1
-if [ "$OURS" = 1 ]; then BACKUP_TO="$CFG/hypr.sekaipop-previous"; else BACKUP_TO="$CFG/hypr.sekaipop-backup-$TS"; fi
+if [ "$OURS" = 1 ]; then BACKUP_TO="$CFG/hypr.zenkaipop-previous"; else BACKUP_TO="$CFG/hypr.zenkaipop-backup-$TS"; fi
 case "$HYPR" in
-  skip) info "left alone (--hypr skip). Start the shell yourself with:  qs -c sekaipop" ;;
+  skip) info "left alone (--hypr skip). Start the shell yourself with:  qs -c zenkaipop" ;;
   merge)
     if [ "$NODEPS" = 1 ]; then
         info "your config was kept. No session file was written because of --no-deps; add it with:"
         info "  ./install-deps.sh --no-update --core-only"
     else
-        info "your config was kept; install-deps.sh added sekaipop_session.* to it (see above)"
+        info "your config was kept; install-deps.sh added zenkaipop_session.* to it (see above)"
     fi ;;
   full)
     if [ "$DRY" = 1 ]; then
         info "would build the new config from $SRC_HYPR"
         [ -e "$HYPR_DEST" ] && info "would move $HYPR_DEST to $BACKUP_TO"
-        info "would keep your monitors.lua, workspaces.lua, sekaipop_overrides.lua and custom/ folder"
+        info "would keep your monitors.lua, workspaces.lua, zenkaipop_overrides.lua and custom/ folder"
         [ -f "$HYPR_DEST/monitors.lua" ] || info "would make a monitors.lua for the screens connected to this machine"
     else
         mkdir -p "$CFG"
-        NEW=$(mktemp -d "$CFG/.hypr-sekaipop-new.XXXXXX") || { fail "could not create a temporary folder in $CFG"; NEW=""; }
+        NEW=$(mktemp -d "$CFG/.hypr-zenkaipop-new.XXXXXX") || { fail "could not create a temporary folder in $CFG"; NEW=""; }
         if [ -n "$NEW" ]; then
             cp -a "$SRC_HYPR/." "$NEW/"
-            for f in monitors.lua workspaces.lua sekaipop_overrides.lua; do
+            for f in monitors.lua workspaces.lua zenkaipop_overrides.lua; do
                 [ -f "$HYPR_DEST/$f" ] && cp -a "$HYPR_DEST/$f" "$NEW/$f"
             done
             if [ -d "$HYPR_DEST/custom" ]; then mkdir -p "$NEW/custom"; cp -a "$HYPR_DEST/custom/." "$NEW/custom/"; fi
@@ -393,7 +393,7 @@ case "$HYPR" in
             fi
             find "$NEW" -name '*.sh' -exec chmod +x {} +
             if [ -e "$HYPR_DEST" ]; then
-                [ "$OURS" = 1 ] && rm -rf "$BACKUP_TO"      # only one rolling copy of a previous sekaipop config
+                [ "$OURS" = 1 ] && rm -rf "$BACKUP_TO"      # only one rolling copy of a previous zenkaipop config
                 mv "$HYPR_DEST" "$BACKUP_TO" || fail "could not back up $HYPR_DEST"
                 info "old config kept as $BACKUP_TO"
             fi
@@ -402,9 +402,9 @@ case "$HYPR" in
                 # hypridle.conf takes its idle times from the shell's own file (Settings > General >
                 # Idle & sleep). Make it with the out-of-the-box times if there is none yet, and
                 # restart hypridle, which reads its config only when it starts.
-                IDLE_SH="$HERE/sekaipop/scripts/system/idle-config.sh"
-                if [ ! -f "$CFG/sekaipop/idle.conf" ]; then
-                    XDG_CONFIG_HOME="$CFG" sh "$IDLE_SH" write 300 600 900 suspend >/dev/null || warn "could not write $CFG/sekaipop/idle.conf"
+                IDLE_SH="$HERE/zenkaipop/scripts/system/idle-config.sh"
+                if [ ! -f "$CFG/zenkaipop/idle.conf" ]; then
+                    XDG_CONFIG_HOME="$CFG" sh "$IDLE_SH" write 300 600 900 suspend >/dev/null || warn "could not write $CFG/zenkaipop/idle.conf"
                 else
                     XDG_CONFIG_HOME="$CFG" sh "$IDLE_SH" restart || warn "could not restart hypridle: log in again for the idle times"
                 fi
@@ -431,7 +431,7 @@ if [ "${#FAILED[@]}" -gt 0 ]; then
     for m in "${FAILED[@]}"; do printf '    %s%s%s %s\n' "$R" "$G_BAD" "$Z" "$m"; done
 fi
 if [ "$DRY" = 0 ] && [ -f "$HERE/check-deps.sh" ]; then
-    printf '\n'; SEKAIPOP_DIR="$QS_DEST" bash "$HERE/check-deps.sh" --core
+    printf '\n'; ZENKAIPOP_DIR="$QS_DEST" bash "$HERE/check-deps.sh" --core
 fi
 
 # A shell that is already running keeps the old files: the folder it watches was moved
@@ -449,7 +449,7 @@ if [ "$DRY" = 0 ] && [ "$HYPR" = full ] && hypr_running; then
         if [ "$REPLACED" = 1 ] && shell_running; then
             restart_shell
         elif ! pgrep -x qs >/dev/null && ! pgrep -x quickshell >/dev/null; then
-            setsid -f qs -c sekaipop >/dev/null 2>&1 && ok "shell started"
+            setsid -f qs -c zenkaipop >/dev/null 2>&1 && ok "shell started"
         fi
     fi
 elif [ "$DRY" = 0 ] && [ "$HYPR" = skip ] && [ "$REPLACED" = 1 ]; then
@@ -465,9 +465,9 @@ else
 fi
 printf '\n  %sNext%s\n' "$B" "$Z"
 nx "If you did not reload above: log out and back in (pick the plain Hyprland session)."
-printf '      %sThe shell starts by itself. By hand:%s  %sqs -c sekaipop%s\n' "$D" "$Z" "$B" "$Z"
+printf '      %sThe shell starts by itself. By hand:%s  %sqs -c zenkaipop%s\n' "$D" "$Z" "$B" "$Z"
 nx "Keybinds: ${B}Super + /${Z} opens the cheat sheet.  ${B}Super${Z} (tap) = apps.  ${B}Super + I${Z} = settings."
-nx "Config mistakes are written to ${B}~/.cache/sekaipop/hypr-errors.log${Z} (the rest still loads)."
+nx "Config mistakes are written to ${B}~/.cache/zenkaipop/hypr-errors.log${Z} (the rest still loads)."
 nx "Undo the Hyprland part:  ${B}./install.sh --restore${Z}"
 printf '\n'
 [ "${#FAILED[@]}" -eq 0 ]

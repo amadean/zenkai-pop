@@ -14,7 +14,7 @@ what the edge does:
   450 ms, enough to cross from the strip onto the tip), the tip drops out of sight again.
 
 The keybind, the bar's bell and `ipc call phone show` still open the whole phone at once.
-`qs -c sekaipop ipc call options set panel.hotPeek true` turns it on from a shell.
+`qs -c zenkaipop ipc call options set panel.hotPeek true` turns it on from a shell.
 
 ## How it works
 

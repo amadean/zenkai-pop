@@ -14,7 +14,7 @@ with its own type. Press the pin key again, or Delete, to let it go.
 
 ## Where pins live
 
-`${XDG_STATE_HOME:-~/.local/state}/sekaipop/clip-pins/`, beside the shell's other
+`${XDG_STATE_HOME:-~/.local/state}/zenkaipop/clip-pins/`, beside the shell's other
 state (recent emoji, pinned apps). Each pin is two files named by the time it was made
 in milliseconds: `<pin>.data`, the bytes exactly as copied, and `<pin>.preview`,
 cliphist's one-line preview of them. A pin is a copy, not a pointer to cliphist's id,

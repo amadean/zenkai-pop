@@ -2,7 +2,7 @@
 
 The **Matugen** theme takes the shell's colours from the wallpaper. These controls let you
 steer how, right where the theme is picked, and the shell re-colours live as you go.
-Issue [#28](https://github.com/zenyxsa/sekai-pop/issues/28).
+Issue [#28](https://github.com/zenyxsa/zenkai-pop/issues/28).
 
 ## Using it
 
@@ -10,7 +10,7 @@ Issue [#28](https://github.com/zenyxsa/sekai-pop/issues/28).
   tile has a small *tune* mark: it has options.
 - Click it **again** (or the round tune key on its corner) and the tile row gives way to
   the controls. **Themes** (the first block) or **Esc** brings the tiles back.
-- `qs -c sekaipop ipc call desktopedit matugen` goes straight there: it switches to the
+- `qs -c zenkaipop ipc call desktopedit matugen` goes straight there: it switches to the
   Matugen theme if needed and opens Edit Desktop with the controls up.
 
 | Control | What it does |
@@ -28,14 +28,14 @@ badge. When `matugen` isn't installed, the tile says so (dashed, faded) and does
 
 | Piece | File |
 |---|---|
-| The knobs, as pure functions (schemes, contrast steps, cleaning, `--show-source-colors` parsing, pins) | `sekaipop/modules/common/functions/MatugenMath.js` |
-| Running matugen with them, the wallpaper's candidates, "is it installed" | `sekaipop/services/ThemeService.qml` (`matugen*`), `sekaipop/scripts/theming/matugen-state.sh` (`apply … [seed] [contrast]`, `sources`, `installed`) |
-| The settings | `matugen.scheme`, `matugen.seed` (−1 = Auto), `matugen.contrast`, `matugen.pinA`, `matugen.pinB` in `sekaipop/services/SettingsService.qml` |
-| The controls | `sekaipop/modules/sekai/editMode/EditMatugenControls.qml` |
-| The tile's states, the swap | `sekaipop/modules/sekai/editMode/EditThemeBoard.qml`, `EditPinBadge.qml` |
-| Esc, the how-to lines | `sekaipop/modules/sekai/editMode/EditTray.qml` |
-| The IPC | `sekaipop/services/EditMode.qml` (`openMatugen`, `matugenAsked`) |
-| Tests | `sekaipop/tests/matugen-test/matugen_unit.js` |
+| The knobs, as pure functions (schemes, contrast steps, cleaning, `--show-source-colors` parsing, pins) | `zenkaipop/modules/common/functions/MatugenMath.js` |
+| Running matugen with them, the wallpaper's candidates, "is it installed" | `zenkaipop/services/ThemeService.qml` (`matugen*`), `zenkaipop/scripts/theming/matugen-state.sh` (`apply … [seed] [contrast]`, `sources`, `installed`) |
+| The settings | `matugen.scheme`, `matugen.seed` (−1 = Auto), `matugen.contrast`, `matugen.pinA`, `matugen.pinB` in `zenkaipop/services/SettingsService.qml` |
+| The controls | `zenkaipop/modules/zenkai/editMode/EditMatugenControls.qml` |
+| The tile's states, the swap | `zenkaipop/modules/zenkai/editMode/EditThemeBoard.qml`, `EditPinBadge.qml` |
+| Esc, the how-to lines | `zenkaipop/modules/zenkai/editMode/EditTray.qml` |
+| The IPC | `zenkaipop/services/EditMode.qml` (`openMatugen`, `matugenAsked`) |
+| Tests | `zenkaipop/tests/matugen-test/matugen_unit.js` |
 
 Being settings, the knobs are saved, carried by **desktop presets**, and re-run matugen the
 moment they change (`ThemeService.matugenTuning`). Pins don't re-run anything: they are put
@@ -49,7 +49,7 @@ wallpaper has no colour for counts as Auto.
 
 ## Where it departs from the handoff
 
-The design is a Claude Design canvas (the "Wallpaper colours" page of *SekaiPop Keys in
+The design is a Claude Design canvas (the "Wallpaper colours" page of *ZenkaiPop Keys in
 Settings*), kept locally in `docs/handoffs/matugen-controls/`.
 
 - **Rings.** The handoff draws every key and tile with a 3–4 px inner ring, the existing

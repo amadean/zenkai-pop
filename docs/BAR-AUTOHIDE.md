@@ -1,7 +1,7 @@
 # Auto-hiding the bar, and a key to show or hide it
 
 The bar can slide off its edge and come back when the pointer touches that edge, and it
-can be shown or hidden with a key. Issue [#61](https://github.com/zenyxsa/sekai-pop/issues/61).
+can be shown or hidden with a key. Issue [#61](https://github.com/zenyxsa/zenkai-pop/issues/61).
 
 ## Using it
 
@@ -14,9 +14,9 @@ can be shown or hidden with a key. Issue [#61](https://github.com/zenyxsa/sekai-
 - From a script or your own bind:
 
   ```sh
-  qs -c sekaipop ipc call bar toggle            # Show bar on / off (also: show, hide)
-  qs -c sekaipop ipc call bar peek              # an auto-hiding bar comes out for 2 s
-  qs -c sekaipop ipc call bar hidemode auto     # or off
+  qs -c zenkaipop ipc call bar toggle            # Show bar on / off (also: show, hide)
+  qs -c zenkaipop ipc call bar peek              # an auto-hiding bar comes out for 2 s
+  qs -c zenkaipop ipc call bar hidemode auto     # or off
   ```
 
 ## When an auto-hiding bar is out

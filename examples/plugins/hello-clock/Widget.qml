@@ -2,12 +2,12 @@ import QtQuick
 import Quickshell
 
 // The example desktop widget plugin (docs/PLUGINS.md). Copy this folder to
-// ~/.config/sekaipop/plugins/hello-clock/ and add "Hello Clock" from Edit Desktop.
+// ~/.config/zenkaipop/plugins/hello-clock/ and add "Hello Clock" from Edit Desktop.
 //
 // It uses everything a plugin gets, and nothing else:
 //   host.theme      colours and font, so it follows the theme like the built-in cards
 //   host.settings   "greeting" and "use24h" from plugin.json, changed by a click here
-//                   (host.setSetting) or by `qs -c sekaipop ipc call plugins set ...`
+//                   (host.setSetting) or by `qs -c zenkaipop ipc call plugins set ...`
 //   host.secrets    "name", read from $HELLO_CLOCK_NAME or ~/.config/hello-clock/name;
 //                   a real plugin keeps its API token there
 //   host.working    the clock ticks only while the widget is on screen

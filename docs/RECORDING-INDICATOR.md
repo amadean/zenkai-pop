@@ -1,7 +1,7 @@
 # The recording indicator
 
 While the screen is being recorded, a red **● REC 01:23** pill sits in the top-right corner
-of every screen, just inside the bar (`sekaipop/modules/sekai/onScreenDisplay/RecordingIndicator.qml`).
+of every screen, just inside the bar (`zenkaipop/modules/zenkai/onScreenDisplay/RecordingIndicator.qml`).
 The dot pulses, the timer counts from when the recording started, and clicking the pill stops
 the recording with SIGINT, which is what makes `wf-recorder` finish the file properly.
 
@@ -25,16 +25,16 @@ It knows about two kinds of recording:
 
 `own` is for a recorder that never stops. gpu-screen-recorder's replay mode (the "save the
 last 30 seconds" setup) runs all the time, so with `all` the pill never goes away (issue
-[#166](https://github.com/zenyxsa/sekai-pop/issues/166)). With `own`, clicking the pill during
+[#166](https://github.com/zenyxsa/zenkai-pop/issues/166)). With `own`, clicking the pill during
 one of the shell's recordings stops only that one, and leaves the replay buffer running.
 
-From a shell: `qs -c sekaipop ipc call options set region.recIndicator own` (or `all`, `off`).
+From a shell: `qs -c zenkaipop ipc call options set region.recIndicator own` (or `all`, `off`).
 
 The `pgrep` poll runs only with `all`, so `own` and `off` also stop that check every 2 s.
 
 ## Checking it
 
-`node sekaipop/tests/recording-test/indicator_setting_test.js` is the source check. By hand:
+`node zenkaipop/tests/recording-test/indicator_setting_test.js` is the source check. By hand:
 run anything named `wf-recorder` (`cp /usr/bin/sleep /tmp/wf-recorder && /tmp/wf-recorder 60`)
-and switch the setting. The pill's window is the `sekaipop-recording` layer in
+and switch the setting. The pill's window is the `zenkaipop-recording` layer in
 `hyprctl layers` while it is up.

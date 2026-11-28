@@ -1,7 +1,7 @@
 # App fonts: the font of GTK, Qt and KDE apps
 
 The font your apps use, and their monospace font, picked in the shell and kept. Issue
-[#98](https://github.com/zenyxsa/sekai-pop/issues/98). The shell's own font is not this:
+[#98](https://github.com/zenyxsa/zenkai-pop/issues/98). The shell's own font is not this:
 it comes with the shell's theme.
 
 ## Using it
@@ -19,10 +19,10 @@ it comes with the shell's theme.
 - Until a font is picked here, nothing is written: the section shows what GTK has now.
 - From a script:
 
-      qs -c sekaipop ipc call fonts ui "Noto Sans" 10
-      qs -c sekaipop ipc call fonts mono "JetBrains Mono" 10
-      qs -c sekaipop ipc call fonts status
-      qs -c sekaipop ipc call fonts forget
+      qs -c zenkaipop ipc call fonts ui "Noto Sans" 10
+      qs -c zenkaipop ipc call fonts mono "JetBrains Mono" 10
+      qs -c zenkaipop ipc call fonts status
+      qs -c zenkaipop ipc call fonts forget
 
 - Presets never change these.
 
@@ -34,10 +34,10 @@ is ignored rather than lost:
 | Apps | Read from | Not from |
 |---|---|---|
 | GTK 3 / 4 on Wayland | GNOME's `font-name` / `monospace-font-name` (dconf) | `gtk-font-name` in `~/.config/gtk-3.0/settings.ini`, which only apps that never ask GNOME's settings read |
-| Qt and KDE, with `QT_QPA_PLATFORMTHEME=kde` (what SekaiPop's Hyprland config sets) | `~/.config/kdeglobals`: `[General]` `font`, `menuFont`, `toolBarFont`, `smallestReadableFont`, `fixed`, and `[WM]` `activeFont` | `[Fonts]` in `qt6ct.conf`: qt6ct isn't loaded at all then |
+| Qt and KDE, with `QT_QPA_PLATFORMTHEME=kde` (what ZenkaiPop's Hyprland config sets) | `~/.config/kdeglobals`: `[General]` `font`, `menuFont`, `toolBarFont`, `smallestReadableFont`, `fixed`, and `[WM]` `activeFont` | `[Fonts]` in `qt6ct.conf`: qt6ct isn't loaded at all then |
 | Qt, with `QT_QPA_PLATFORMTHEME=qt6ct` / `qt5ct` | `[Fonts]` `general` / `fixed` in `qt6ct.conf` / `qt5ct.conf` | `kdeglobals` |
 
-So a font set in qt6ct under SekaiPop's config never reaches a Qt app, and one written to
+So a font set in qt6ct under ZenkaiPop's config never reaches a Qt app, and one written to
 `settings.ini` is overridden by dconf in most GTK apps. The section writes all of them.
 `app-fonts.sh check` (below) prints which one this session uses and what each place holds.
 
@@ -74,7 +74,7 @@ QSettings value. A size outside 6 to 72 is refused too. A refused font isn't sav
   names that contain it) and `exact()`. Sizes are written half a second after the stepper
   stops. `shell.qml` reads `AppFontService.ready` so it exists from the start.
 - `scripts/theming/app-fonts.sh`: `list ui|mono`, `get`, `set`, `check`.
-- `modules/sekai/settings/SettingsPageDesktop.qml`: the *App fonts* section, after *Icons &
+- `modules/zenkai/settings/SettingsPageDesktop.qml`: the *App fonts* section, after *Icons &
   cursor*. `SettingText.qml` gained `edited` (every keystroke) and `reset()`.
 - `services/DesktopPresetService.qml`: `appFonts.` is in `keepPrefix`.
 - `tests/app-fonts-test/app_fonts_test.js`: the script against a throwaway config folder,

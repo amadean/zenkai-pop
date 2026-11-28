@@ -2,7 +2,7 @@
 
 <h1>Zenkai Pop</h1>
 
-<img src="assets/highlights.svg" alt="Phone control center, Sekai Pad equalizer, Edit Desktop, shader wallpaper transitions, two lockscreens, installs from a bare Arch" width="82%">
+<img src="assets/highlights.svg" alt="Phone control center, Zenkai Pad equalizer, Edit Desktop, shader wallpaper transitions, two lockscreens, installs from a bare Arch" width="82%">
 
 <br>
 
@@ -45,8 +45,8 @@ Settings opens by rotating the Quick Panel phone into landscape. Six pages: Quic
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="assets/shot-sekai-pad-eq.png" alt="Sekai Pad: a ten-band equalizer drawn as a handheld game console" width="100%">
-<br><b>Sekai Pad: the equalizer is a handheld console</b><br>
+<img src="assets/shot-zenkai-pad-eq.png" alt="Zenkai Pad: a ten-band equalizer drawn as a handheld game console" width="100%">
+<br><b>Zenkai Pad: the equalizer is a handheld console</b><br>
 A 10-band EQ (EasyEffects) with a D-pad for picking a band, face buttons for save, undo and auto, and preset cartridges you slot in at the top.
 </td>
 <td width="50%" valign="top">
@@ -69,7 +69,7 @@ Most shells pick one look and theme it. Zenkai Pop starts from a single design l
 <td width="50%" valign="top"><b>The shell is a phone</b><br>The Quick Panel, Settings and the app launcher are phones. Settings is the same phone rotating into landscape. Things pop up when they turn on and get swallowed when they turn off, instead of fading.</td>
 </tr>
 <tr>
-<td valign="top"><b>Sekai Pad</b><br>An equalizer designed as hardware: a D-pad, face buttons, a screen with the live curve, and preset cartridges.</td>
+<td valign="top"><b>Zenkai Pad</b><br>An equalizer designed as hardware: a D-pad, face buttons, a screen with the live curve, and preset cartridges.</td>
 <td valign="top"><b>Edit Desktop</b><br>A full-screen layout editor built from the same blocks, with tabs for Widgets, Bar, Dock, Views, Theme and Presets.</td>
 </tr>
 <tr>
@@ -85,7 +85,7 @@ Most shells pick one look and theme it. Zenkai Pop starts from a single design l
 <td valign="top"><b>Music that feels alive</b><br>A media pill with a live wave, a cava visualizer widget, and a lyrics widget that asks several providers (LyricsPlus, NetEase, LRCLIB, QQ Music, Kugou), picks the best one per song, highlights word by word and has a source picker.</td>
 </tr>
 <tr>
-<td valign="top"><b>Discord voice</b><br>A bar pill and popup showing who is in the call, who is speaking, mute and deafen, through a small Vencord companion plugin. Optional; it needs the official Discord client patched with the standalone Vencord installer, plus <code>git</code>, <code>node</code> and <code>pnpm</code>. Run <code>sekaipop/scripts/discordVoice/vencord-companion/install.sh</code> to add the plugin.</td>
+<td valign="top"><b>Discord voice</b><br>A bar pill and popup showing who is in the call, who is speaking, mute and deafen, through a small Vencord companion plugin. Optional; it needs the official Discord client patched with the standalone Vencord installer, plus <code>git</code>, <code>node</code> and <code>pnpm</code>. Run <code>zenkaipop/scripts/discordVoice/vencord-companion/install.sh</code> to add the plugin.</td>
 <td valign="top"><b>Configure without config files</b><br>Drag screens around a to-scale Displays layout and set resolution, scale and refresh rate. Set keyboard layouts with a bar switcher. Open a cheatsheet that builds itself from your Hyprland bind descriptions. Tune night light, gamma and brightness, and get a reload popup that shows shell errors.</td>
 </tr>
 <tr>
@@ -171,13 +171,13 @@ The portals are what make screen sharing work in Discord, browsers and OBS.
 ### 1. Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh | bash
 ```
 
 That is the whole install. It downloads Zenkai Pop, then does three jobs:
 
 1. **Dependencies:** packages (repos and AUR), Google Sans Flex, services, groups.
-2. **The shell:** copied to `~/.config/quickshell/sekaipop` (an older copy is kept as `.bak-<time>`).
+2. **The shell:** copied to `~/.config/quickshell/zenkaipop` (an older copy is kept as `.bak-<time>`).
 3. **Hyprland:** a ready Lua config in `~/.config/hypr` (keybinds, rules, autostart, idle lock) and a `monitors.lua` made for the screens connected right now. Inside a running Hyprland it picks the highest refresh rate your screen offers at its preferred size.
 
 > [!WARNING]
@@ -186,7 +186,7 @@ That is the whole install. It downloads Zenkai Pop, then does three jobs:
 Want to look first? Add `--dry-run`: it prints everything it would do and changes nothing.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh | bash -s -- --dry-run
 ```
 
 Options go after the command (see [Installer options](#installer-options)), for example `--yes` or `--hypr merge`.
@@ -195,8 +195,8 @@ Options go after the command (see [Installer options](#installer-options)), for 
 <summary>Prefer to clone it yourself?</summary>
 
 ```bash
-git clone https://github.com/zenyxsa/sekai-pop.git
-cd sekai-pop
+git clone https://github.com/zenyxsa/zenkai-pop.git
+cd zenkai-pop
 ./install.sh --dry-run      # look first
 ./install.sh                # install
 ```
@@ -204,7 +204,7 @@ cd sekai-pop
 ```
 install.sh   install-deps.sh   check-deps.sh
 hypr/        Hyprland (Lua) config
-sekaipop/    the shell itself
+zenkaipop/    the shell itself
 ```
 
 </details>
@@ -216,7 +216,7 @@ Log out and back in, choosing the plain **Hyprland** session (**not** "uwsm"). T
 ### 3. Check everything
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zenyxsa/sekai-pop/main/get.sh | bash -s -- --check
+curl -fsSL https://raw.githubusercontent.com/zenyxsa/zenkai-pop/main/get.sh | bash -s -- --check
 ```
 
 It is read-only: it lists what is installed and what is missing, and changes nothing.
@@ -228,13 +228,13 @@ It is read-only: it lists what is installed and what is missing, and changes not
 | `--dry-run` | Show everything, change nothing |
 | `--yes` | No questions |
 | `--hypr full` | Install the preconfigured Hyprland config (default on a new setup) |
-| `--hypr merge` | **Keep your config**, only add a small `sekaipop_session` file |
+| `--hypr merge` | **Keep your config**, only add a small `zenkaipop_session` file |
 | `--hypr skip` | Don't touch Hyprland at all |
 | `--kitty keep` | Keep the current Kitty theme choice and report problems with an existing integration |
 | `--kitty enable` | Opt in to Zenkai Pop's Kitty colours after validating the configuration |
 | `--restore-kitty` | Remove Zenkai Pop's Kitty integration and exit |
 | `--no-deps` | Only copy files, install no packages |
-| `--rice DIR` | Install a different copy of the `sekaipop` folder |
+| `--rice DIR` | Install a different copy of the `zenkaipop` folder |
 | `--restore` | Put back the Hyprland config backed up by the last run |
 | `-- <options>` | Pass options on to `install-deps.sh` |
 
@@ -248,30 +248,30 @@ It is read-only: it lists what is installed and what is missing, and changes not
 
 ### Safety
 
-- Your old Hyprland config is moved to `~/.config/hypr.sekaipop-backup-<time>`, **never deleted**. `./install.sh --restore` brings it back.
-- Your `monitors.lua`, `workspaces.lua`, `sekaipop_overrides.lua` and `custom/` folder are carried over.
+- Your old Hyprland config is moved to `~/.config/hypr.zenkaipop-backup-<time>`, **never deleted**. `./install.sh --restore` brings it back.
+- Your `monitors.lua`, `workspaces.lua`, `zenkaipop_overrides.lua` and `custom/` folder are carried over.
 - `monitors.lua` is **never shipped**. It is generated for your screens, so a config written for someone else's monitors can't give you a black screen.
-- A mistake in any config file is written to `~/.cache/sekaipop/hypr-errors.log`; the other files still load.
+- A mistake in any config file is written to `~/.cache/zenkaipop/hypr-errors.log`; the other files still load.
 
 ### Updating
 
-Run the install command again. Settings and state live in `~/.local/state/sekaipop`, so your choices are kept. If you cloned the repo instead, `git pull` and run `./install.sh` again.
+Run the install command again. Settings and state live in `~/.local/state/zenkaipop`, so your choices are kept. If you cloned the repo instead, `git pull` and run `./install.sh` again.
 
 ### Kitty colours
 
 Colour sync requires **Kitty 0.47 or newer**. If Kitty cannot be checked safely, enabling and syncing are refused without changing your config or palette. Revert remains available, including after Kitty is uninstalled.
 
-Kitty sync is opt-in. Use `./install.sh --kitty enable`, **Settings → Desktop → App colours → kitty**, or `qs -c sekaipop ipc call apptheme apply kitty`. Repeat installs keep your choice. Kitty, Fish and Terminal prompt remain independent. For the low-level script, only `app-theme.sh enable kitty` can add the managed include; `apply kitty` and `sync kitty` only refresh an existing integration. This prevents an old in-memory shell's background `apply` from reversing a later revoke when it uses the updated helper.
+Kitty sync is opt-in. Use `./install.sh --kitty enable`, **Settings → Desktop → App colours → kitty**, or `qs -c zenkaipop ipc call apptheme apply kitty`. Repeat installs keep your choice. Kitty, Fish and Terminal prompt remain independent. For the low-level script, only `app-theme.sh enable kitty` can add the managed include; `apply kitty` and `sync kitty` only refresh an existing integration. This prevents an old in-memory shell's background `apply` from reversing a later revoke when it uses the updated helper.
 
-**Start or restart Zenkai Pop after `./install.sh --kitty enable` to supply the current palette.** To refresh an existing integration manually, use `qs -c sekaipop ipc call apptheme syncKitty`; this does not enable it.
+**Start or restart Zenkai Pop after `./install.sh --kitty enable` to supply the current palette.** To refresh an existing integration manually, use `qs -c zenkaipop ipc call apptheme syncKitty`; this does not enable it.
 
 Zenkai Pop manages one exact marker/include pair and one generated palette. Before adding the include it uses the installed Kitty's parser to report invalid values, missing includes and duplicate references. It never disables third-party theme references for you. For an obsolete template containing `$term0`, review the reported location and fix or comment out that reference yourself. Once enabled, unrelated invalid options do not stop palette updates; valid later colour overrides still require review.
 
 Automatic management supports ordinary static includes and filename globs in a fixed directory, such as `themes/*.conf`. It refuses `envinclude`, `geninclude`, environment-variable include paths (except `KITTY_OS` and escaped literal dollars), recursive/parent-directory globs, glob directory wildcards, automatic Kitty theme files, and linked glob directories. These need manual configuration rather than an attempted simulation of every process's environment. Existing regular `kitty.conf` symlinks are supported. Dangling config links and linked palette files require manual adjustment. No generator is executed by the checker.
 
-**Revert detaches the managed include; it does not delete any config or palette file.** Use the Settings Revert button, `qs -c sekaipop ipc call apptheme revert kitty`, or `./install.sh --restore-kitty`. It works without Kitty installed, using Python 3. User edits, links, separators and retained palettes are left in place. Other explicit/glob/environment references to a retained palette remain user-managed and can still affect Kitty colours. A failed first enable may leave a generated palette without a hook; it is safe to retry. Revert does not restore backups over later user edits.
+**Revert detaches the managed include; it does not delete any config or palette file.** Use the Settings Revert button, `qs -c zenkaipop ipc call apptheme revert kitty`, or `./install.sh --restore-kitty`. It works without Kitty installed, using Python 3. User edits, links, separators and retained palettes are left in place. Other explicit/glob/environment references to a retained palette remain user-managed and can still affect Kitty colours. A failed first enable may leave a generated palette without a hook; it is safe to retry. Revert does not restore backups over later user edits.
 
-Backups are kept under `${XDG_STATE_HOME:-~/.local/state}/sekaipop/kitty-backups/`. An unsigned old palette matching the complete historical format is backed up before adoption. This is a compatibility policy, not proof that nobody edited its colours: same-format manual edits are also backed up and replaced. Partial, unfamiliar or checksum-modified palettes are not overwritten. Known preview markers can still be detached, but their newline/target-creation metadata is no longer used to delete files or surrounding bytes.
+Backups are kept under `${XDG_STATE_HOME:-~/.local/state}/zenkaipop/kitty-backups/`. An unsigned old palette matching the complete historical format is backed up before adoption. This is a compatibility policy, not proof that nobody edited its colours: same-format manual edits are also backed up and replaced. Partial, unfamiliar or checksum-modified palettes are not overwritten. Known preview markers can still be detached, but their newline/target-creation metadata is no longer used to delete files or surrounding bytes.
 
 The hook is the only stored opt-in. Status is derived: `off` means no hook, `pending` means waiting for a palette, `on` means a verified static integration, `blocked` means an installed hook needs review, and `conflict` means even the hook could not be verified (`missing` means Kitty is absent with no hook). Operation failures are tracked separately in memory. Live reload covers windows using the same config directory, including `-o font_size=12`; explicit `--config` and palette overrides are left to their owner.
 
@@ -283,7 +283,7 @@ Edit the files in `~/.config/hypr/custom/` (`keybinds.lua`, `rules.lua`, `variab
 
 ### Plugins
 
-A plugin is a desktop widget, an entry in the bar with a card under it, or both, kept in its own folder, usually its own repo: put one in `~/.config/sekaipop/plugins/` (most come with an `install.sh` that does it), run `qs -c sekaipop ipc call plugins reload`, then add its widget from Edit Desktop and switch its bar entry on in Settings > Bar > Modules. A plugin runs with the shell's full rights, so install only what you would run as your own script. Writing one, and the interface it gets: [Plugins](docs/PLUGINS.md); the smallest examples are [hello clock](examples/plugins/hello-clock/) (a widget) and [hello bar](examples/plugins/hello-bar/) (a bar entry).
+A plugin is a desktop widget, an entry in the bar with a card under it, or both, kept in its own folder, usually its own repo: put one in `~/.config/zenkaipop/plugins/` (most come with an `install.sh` that does it), run `qs -c zenkaipop ipc call plugins reload`, then add its widget from Edit Desktop and switch its bar entry on in Settings > Bar > Modules. A plugin runs with the shell's full rights, so install only what you would run as your own script. Writing one, and the interface it gets: [Plugins](docs/PLUGINS.md); the smallest examples are [hello clock](examples/plugins/hello-clock/) (a widget) and [hello bar](examples/plugins/hello-bar/) (a bar entry).
 
 <!-- plugin-list -->
 | Plugin | What it adds |
@@ -291,7 +291,7 @@ A plugin is a desktop widget, an entry in the bar with a card under it, or both,
 | [Tailscale](https://github.com/masshirodev/sekaipop-tailscale) | A bar entry with whether this machine is on your tailnet and how many devices are up (`5/6`); a click lists every device with a status dot and copies its IP. The same list as a desktop widget. |
 <!-- /plugin-list -->
 
-Made one? Give its repository the GitHub topic [`sekaipop-plugin`](https://github.com/topics/sekaipop-plugin) and open a pull request adding it to the list above.
+Made one? Give its repository the GitHub topic [`zenkaipop-plugin`](https://github.com/topics/zenkaipop-plugin) and open a pull request adding it to the list above.
 
 ### Additional features & settings
 
@@ -300,11 +300,11 @@ Made one? Give its repository the GitHub topic [`sekaipop-plugin`](https://githu
   - **Bar styles** (**Settings → Bar → Style** / **Edit Desktop → BAR**): adds **Islands** (separated floating cards around each populated zone) and **Glass** (frosted translucent floating bar) alongside Float, Straight, Transparent, and Capsule.
   - **Dock styles** (**Settings → Desktop → Dock → Style** / **Edit Desktop → DOCK**): adds **Glass** (frosted translucent dock) and **Shelf** (sleek edge-hugging tray with accent rim) alongside Float, Transparent, and Capsule.
   - **Phone style** (**Settings → Quick → Quick Panel → Phone style** / **Edit Desktop → VIEWS**, `quick.phoneStyle`): switch live between **iPhone** (classic wide notch), **iPhone Island** (Dynamic Island pill), and **Android** (centered punch-hole camera, tighter slab corners, unified volume rocker, USB-C & slit speakers).
-- **Video wallpaper hardware decode selector** (**Settings → Desktop → Wallpaper → Hardware decode**): pick **Auto**, **Intel VA-API**, or **Software (CPU)** (`wallpaper.hwdec`). Detects `/dev/dri/renderD*` and `vainfo` (`VAEntrypointVLD`) to run `mpvpaper` with `--hwdec=vaapi` on Intel graphics, applies changes live without restarting the shell, and falls back to software decoding with a visible notification and settings notice if VA-API is unavailable or fails. Also available via `qs -c sekaipop ipc call wallpaper hwdec auto|vaapi|software`.
+- **Video wallpaper hardware decode selector** (**Settings → Desktop → Wallpaper → Hardware decode**): pick **Auto**, **Intel VA-API**, or **Software (CPU)** (`wallpaper.hwdec`). Detects `/dev/dri/renderD*` and `vainfo` (`VAEntrypointVLD`) to run `mpvpaper` with `--hwdec=vaapi` on Intel graphics, applies changes live without restarting the shell, and falls back to software decoding with a visible notification and settings notice if VA-API is unavailable or fails. Also available via `qs -c zenkaipop ipc call wallpaper hwdec auto|vaapi|software`.
 - **Bar clock seconds** (**Settings → General → Time & alerts → Show seconds in bar**, `bar.clockSeconds`): switches the bar clock between `HH:MM` (1-minute wakeups) and `HH:MM:SS` (1-second updates).
 - **Workspace scroll wrap** (**Settings → Bar → Media, tray & scrolling → Wrap workspace scroll**, `bar.workspaceWrap`): wraps mouse-wheel scrolling between the first and last workspace badge.
 - **Configurable CPU/RAM alert thresholds** (**Settings → Bar → Media, tray & scrolling**, `bar.resourceWarnCpu` / `bar.resourceWarnMem`): highlights the bar resource pill when CPU or memory exceeds your chosen percentage (`0` disables).
-- **Settings backup & restore** (**Settings → General → Shell**): copy your `~/.config/sekaipop/settings.json` overrides to the clipboard or restore validated JSON from the clipboard, or use `qs -c sekaipop ipc call options exportJson` / `importJson`.
+- **Settings backup & restore** (**Settings → General → Shell**): copy your `~/.config/zenkaipop/settings.json` overrides to the clipboard or restore validated JSON from the clipboard, or use `qs -c zenkaipop ipc call options exportJson` / `importJson`.
 
 <img src="assets/divider.svg" alt="" width="100%">
 
@@ -312,7 +312,7 @@ Made one? Give its repository the GitHub topic [`sekaipop-plugin`](https://githu
 
 Press <kbd>Super</kbd> + <kbd>/</kbd> any time for the full list, grouped.
 
-To change one, open **Settings > Hyprland > Keybinds** (or `qs -c sekaipop ipc call keybinds toggle`): a keyboard slab shows what is on every key. Pick an action, press **Press keys**, then press the new keys (or switch the modifiers on and click a key on the board). It works straight away, and **Reset** puts it back.
+To change one, open **Settings > Hyprland > Keybinds** (or `qs -c zenkaipop ipc call keybinds toggle`): a keyboard slab shows what is on every key. Pick an action, press **Press keys**, then press the new keys (or switch the modifiers on and click a key on the board). It works straight away, and **Reset** puts it back.
 
 | Keys | Action |
 |---|---|
@@ -322,7 +322,7 @@ To change one, open **Settings > Hyprland > Keybinds** (or `qs -c sekaipop ipc c
 | <kbd>Super</kbd> + <kbd>I</kbd> | Settings |
 | <kbd>Super</kbd> + <kbd>/</kbd> | Cheatsheet |
 | <kbd>Super</kbd> + <kbd>K</kbd> | On-screen keyboard |
-| <kbd>Super</kbd> + <kbd>M</kbd> | Equalizer (Sekai Pad) |
+| <kbd>Super</kbd> + <kbd>M</kbd> | Equalizer (Zenkai Pad) |
 | <kbd>Super</kbd> + <kbd>G</kbd> | Game Mode |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> | Edit Desktop |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd> | Focus Mode |
@@ -346,11 +346,11 @@ Volume and brightness keys go through the shell's on-screen display.
 
 | Problem | Try |
 |---|---|
-| Shell doesn't start | Run `qs -c sekaipop log`, and make sure you logged into the plain **Hyprland** session, not uwsm |
-| "Failed to load configuration" after an update ("... is not a type" for something the file declares) | Restart the shell, don't reload it: **Restart shell** on the error card, or `qs kill -c sekaipop; qs -c sekaipop -d`. A reload stays inside the same process, which can hold on to the old files' state (issue #79) |
-| Black screen after install | `./install.sh --restore`, then read `~/.cache/sekaipop/hypr-errors.log` |
+| Shell doesn't start | Run `qs -c zenkaipop log`, and make sure you logged into the plain **Hyprland** session, not uwsm |
+| "Failed to load configuration" after an update ("... is not a type" for something the file declares) | Restart the shell, don't reload it: **Restart shell** on the error card, or `qs kill -c zenkaipop; qs -c zenkaipop -d`. A reload stays inside the same process, which can hold on to the old files' state (issue #79) |
+| Black screen after install | `./install.sh --restore`, then read `~/.cache/zenkaipop/hypr-errors.log` |
 | Icons are missing | Install `ttf-material-symbols-variable`, then `fc-cache -f` |
-| Shaders or transitions don't draw | Qt older than 6.12 needs the shaders rebuilt: `bash ~/.config/quickshell/sekaipop/shaders/compile-shaders.sh` (needs `qt6-shadertools`) |
+| Shaders or transitions don't draw | Qt older than 6.12 needs the shaders rebuilt: `bash ~/.config/quickshell/zenkaipop/shaders/compile-shaders.sh` (needs `qt6-shadertools`) |
 | Hyprland rejected part of the config | `hyprctl configerrors` shows what it refused to load |
 | Something is missing | Run `./check-deps.sh`; it lists every missing package and QML module |
 
@@ -365,11 +365,11 @@ Zenkai Pop is built on other people's work, and we're grateful to all of them.
 
 **The foundation**
 
-- **[Blapples](https://github.com/Blapples)** (original author of [SekaiPop](https://github.com/Blapples/SekaiPop)): created the original SekaiPop shell, its scrapbook/phone design language, shader transitions, Sekai Pad, and installer. This repository (`zenyxsa/sekai-pop`) is a fork maintained under `zenyxsa`.
+- **[Blapples](https://github.com/Blapples)** (original author of [ZenkaiPop](https://github.com/Blapples/SekaiPop)): created the original SekaiPop shell, its scrapbook/phone design language, shader transitions, Zenkai Pad, and installer. This repository (`zenyxsa/zenkai-pop`) is a fork maintained under `zenyxsa`.
 - **[end4](https://github.com/end-4)** and [dots-hyprland](https://github.com/end-4/dots-hyprland) (Illogical Impulse): the foundation of this whole shell. The Hyprland configuration in `hypr/` is adapted from it, the installer follows the idea of `./setup install`, and the Anti-Flashbang shaders are copied unchanged (GPL-3.0). The cheat sheet, the Overview and the way Settings is organised also take after it.
 - **[pCtrade](https://github.com/pctrade)** (end4-pC): the inspiration for how customizable this shell is, and for his support along the way. The `aurora`, `dots`, `mirror` and `ring` audio visualizers are ported from his work.
 - **[p3dro](https://github.com/P3DROVFX)**'s fork of Illogical Impulse: the Discord Voice service the bar pill and popup are ported from.
-- **[ilyamiro](https://github.com/ilyamiro)** and his Serpentium shell: the equalizer engine behind the Sekai Pad. The 10-band EasyEffects backend (`equalizer.sh`) came to SekaiPop through the pC fork, and the welcome screen follows the structure of his `Start.qml`. The handheld-console design of the Sekai Pad is Zenkai Pop's own.
+- **[ilyamiro](https://github.com/ilyamiro)** and his Serpentium shell: the equalizer engine behind the Zenkai Pad. The 10-band EasyEffects backend (`equalizer.sh`) came to SekaiPop through the pC fork, and the welcome screen follows the structure of his `Start.qml`. The handheld-console design of the Zenkai Pad is Zenkai Pop's own.
 
 **Projects it uses**
 

@@ -152,11 +152,11 @@ if have hyprctl && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
 fi
 if [ -f "$HOME/.config/hypr/hyprland.lua" ]; then
     printf '  %sconfig mode: Lua (hyprland.lua)%s\n' "$D" "$Z"
-    if grep -q 'sekaipop_overrides' "$HOME/.config/hypr/hyprland.lua" 2>/dev/null \
-       || grep -rqs 'sekaipop_overrides' "$HOME/.config/hypr" 2>/dev/null; then
-        record 3 'hyprland.lua loads sekaipop_overrides' 1 "" manual
+    if grep -q 'zenkaipop_overrides' "$HOME/.config/hypr/hyprland.lua" 2>/dev/null \
+       || grep -rqs 'zenkaipop_overrides' "$HOME/.config/hypr" 2>/dev/null; then
+        record 3 'hyprland.lua loads zenkaipop_overrides' 1 "" manual
     else
-        record 3 'hyprland.lua loads sekaipop_overrides' 0 "" manual 'add: pcall(require, "sekaipop_overrides") or Settings changes are lost on reload'
+        record 3 'hyprland.lua loads zenkaipop_overrides' 0 "" manual 'add: pcall(require, "zenkaipop_overrides") or Settings changes are lost on reload'
     fi
 elif [ -f "$HOME/.config/hypr/hyprland.conf" ]; then
     printf '  %sconfig mode: hyprlang (hyprland.conf); the rice supports both%s\n' "$D" "$Z"
@@ -405,11 +405,11 @@ if [ -n "${WAYLAND_DISPLAY:-}" ] && have systemctl && systemctl --user show-envi
 fi
 any 3 "secret service for apps (Discord, browsers, VS Code, saved passwords)" gnome-keyring pac gnome-keyring-daemon keepassxc
 if [ -d "$HOME/.config/hypr" ]; then
-    if grep -rqsE '(qs|quickshell)[[:space:]]+-c[[:space:]]+sekaipop' "$HOME/.config/hypr" 2>/dev/null; then
-        record 2 "Hyprland autostarts the shell (qs -c sekaipop)" 1 "" manual
+    if grep -rqsE '(qs|quickshell)[[:space:]]+-c[[:space:]]+zenkaipop' "$HOME/.config/hypr" 2>/dev/null; then
+        record 2 "Hyprland autostarts the shell (qs -c zenkaipop)" 1 "" manual
     else
-        record 2 "Hyprland autostarts the shell (qs -c sekaipop)" 0 "" manual \
-            'add to hyprland.lua: hl.on("hyprland.start", function() hl.exec_cmd("qs -c sekaipop") end)   (hyprlang: exec-once = qs -c sekaipop)'
+        record 2 "Hyprland autostarts the shell (qs -c zenkaipop)" 0 "" manual \
+            'add to hyprland.lua: hl.on("hyprland.start", function() hl.exec_cmd("qs -c zenkaipop") end)   (hyprlang: exec-once = qs -c zenkaipop)'
     fi
 fi
 
@@ -442,16 +442,16 @@ printf '  %s[note]%s if you log in from a display manager, pick plain Hyprland, 
 # --------------------------------------------------------------------------
 section "Rice folder (only if already copied)"
 # --------------------------------------------------------------------------
-RICE="${SEKAIPOP_DIR:-$HOME/.config/quickshell/sekaipop}"
+RICE="${ZENKAIPOP_DIR:-$HOME/.config/quickshell/zenkaipop}"
 if [ -f "$RICE/shell.qml" ]; then
     printf '  %sfound %s (version %s)%s\n' "$D" "$RICE" "$(cat "$RICE/VERSION" 2>/dev/null || echo '?')" "$Z"
     miss=0
-    for f in shaders/sekai_blocks.frag.qsb shaders/welcome_warp.frag.qsb assets/images/default-wallpaper.png scripts/theming/matugen-template.json; do
+    for f in shaders/zenkai_blocks.frag.qsb shaders/welcome_warp.frag.qsb assets/images/default-wallpaper.png scripts/theming/matugen-template.json; do
         [ -f "$RICE/$f" ] || { printf '  %s[MISS]%s %s\n' "$R" "$Z" "$f"; miss=1; n_t1=$((n_t1 + 1)); }
     done
     [ "$miss" = 0 ] && printf '  %s[ ok ]%s shaders, assets and templates are in place\n' "$G" "$Z"
 else
-    printf '  %snot installed at %s yet (set SEKAIPOP_DIR to check another path)%s\n' "$D" "$RICE" "$Z"
+    printf '  %snot installed at %s yet (set ZENKAIPOP_DIR to check another path)%s\n' "$D" "$RICE" "$Z"
 fi
 
 # --------------------------------------------------------------------------

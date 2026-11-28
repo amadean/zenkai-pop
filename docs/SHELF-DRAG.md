@@ -18,15 +18,15 @@ instead of being added at its first spot and then moved.
 - A **click** still adds (or edits) as before, and dragging **sideways** still scrolls the shelf.
 
 Only onto the monitor the shelf is on. To put a widget on another monitor, make that monitor the
-main one first (`qs -c sekaipop ipc call desktopedit main DP-2`) or use
+main one first (`qs -c zenkaipop ipc call desktopedit main DP-2`) or use
 `desktopedit movewidget <id> <monitor>`.
 
 ## How it works
 
 | File                                              | What it does                                                                                       |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `modules/sekai/editMode/EditTraySlot.qml`         | Decides click, pull or scroll, starts the drag and reports where the pointer is.                   |
-| `modules/sekai/editMode/EditDragGhost.qml`        | Draws the widget under the pointer, in a window of its own.                                        |
+| `modules/zenkai/editMode/EditTraySlot.qml`         | Decides click, pull or scroll, starts the drag and reports where the pointer is.                   |
+| `modules/zenkai/editMode/EditDragGhost.qml`        | Draws the widget under the pointer, in a window of its own.                                        |
 | `services/EditMode.qml`                           | `dragId` / `dragX` / `dragY` / `dragOver`, `beginDrag`, `moveDrag`, `endDrag`, `dropWidget`.        |
 | `modules/common/functions/ShelfDragMath.js`       | The gesture rule, screen point to desktop point, the spot, the ghost's size. Tested in node.       |
 
@@ -55,7 +55,7 @@ it on screen.
 ## Tests
 
 ```sh
-node sekaipop/tests/shelf-drag-test/shelf_drag_unit.js
+node zenkaipop/tests/shelf-drag-test/shelf_drag_unit.js
 ```
 
 It checks the gesture rule (including that a pull is decided before the shelf's 10 px), the

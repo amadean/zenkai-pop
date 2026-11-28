@@ -88,7 +88,7 @@ result() { # result ok|bad <text>
 nx() { printf '  %s%s%s %s\n' "$PK" "$G_ARR" "$Z" "$1"; }
 
 # when install.sh runs this, its steps are shown one level down so the numbering doesn't clash
-if [ "${SEKAIPOP_FULL_INSTALL:-0}" = 1 ]; then
+if [ "${ZENKAIPOP_FULL_INSTALL:-0}" = 1 ]; then
     step() { printf '\n  %s%s%s %s%s%s\n' "$C" "$G_ARR" "$Z" "$B" "$1" "$Z"; }
 fi
 
@@ -108,7 +108,7 @@ ask() { # ask <question>: default yes in --yes and --dry-run
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # ---------------------------------------------------------------- preconditions
-[ "${SEKAIPOP_FULL_INSTALL:-0}" = 1 ] || banner "Zenkai Pop dependencies" "packages, fonts, services, groups"
+[ "${ZENKAIPOP_FULL_INSTALL:-0}" = 1 ] || banner "Zenkai Pop dependencies" "packages, fonts, services, groups"
 step "Checking the system"
 [ "$(id -u)" = 0 ] && { echo "Run this as your normal user, not root (it calls sudo itself)." >&2; exit 1; }
 have pacman || { echo "pacman not found: this installer is for Arch-based systems. Read DEPENDENCIES.md for the package list." >&2; exit 1; }
@@ -239,7 +239,7 @@ if [ "${#AURP[@]}" -gt 0 ]; then
             warn "no AUR helper found (yay or paru)."
             if ask "Build yay-bin from the AUR now (needs base-devel + git, like end-4's installer)?"; then
                 run sudo pacman -S --needed base-devel git
-                run_sh 'rm -rf /tmp/sekaipop-yay && git clone https://aur.archlinux.org/yay-bin.git /tmp/sekaipop-yay && cd /tmp/sekaipop-yay && makepkg -si'"$([ "$YES" = 1 ] && echo ' --noconfirm')"' && cd / && rm -rf /tmp/sekaipop-yay' \
+                run_sh 'rm -rf /tmp/zenkaipop-yay && git clone https://aur.archlinux.org/yay-bin.git /tmp/zenkaipop-yay && cd /tmp/zenkaipop-yay && makepkg -si'"$([ "$YES" = 1 ] && echo ' --noconfirm')"' && cd / && rm -rf /tmp/zenkaipop-yay' \
                     || fail "could not build yay"
                 helper=yay
             fi
@@ -266,7 +266,7 @@ if [ "$FONTS" = 1 ]; then
         info "Google Sans Flex already installed"
     else
         info "installing Google Sans Flex (the same source end-4's installer uses)"
-        run_sh 'set -e; d=$(mktemp -d); git clone --depth 1 --recurse-submodules https://github.com/end-4/google-sans-flex "$d/gsf"; mkdir -p "$HOME/.local/share/fonts/sekaipop-google-sans-flex"; cp -r "$d/gsf/." "$HOME/.local/share/fonts/sekaipop-google-sans-flex/"; rm -rf "$HOME/.local/share/fonts/sekaipop-google-sans-flex/.git"; fc-cache -f; rm -rf "$d"' \
+        run_sh 'set -e; d=$(mktemp -d); git clone --depth 1 --recurse-submodules https://github.com/end-4/google-sans-flex "$d/gsf"; mkdir -p "$HOME/.local/share/fonts/zenkaipop-google-sans-flex"; cp -r "$d/gsf/." "$HOME/.local/share/fonts/zenkaipop-google-sans-flex/"; rm -rf "$HOME/.local/share/fonts/zenkaipop-google-sans-flex/.git"; fc-cache -f; rm -rf "$d"' \
             || fail "Google Sans Flex install failed (put the .ttf files in ~/.local/share/fonts by hand and run fc-cache -f)"
     fi
 fi
@@ -315,34 +315,34 @@ if [ "$SESSION" = 1 ]; then
         warn "no Hyprland config found in $HYPR: start Hyprland once so it creates one, then run this script again with just: ./install-deps.sh --no-update --core-only"
     else
         tmp=$(mktemp)
-        autostart=1; grep -rqsE '(qs|quickshell)[[:space:]]+-c[[:space:]]+sekaipop' "$HYPR" 2>/dev/null && autostart=0
+        autostart=1; grep -rqsE '(qs|quickshell)[[:space:]]+-c[[:space:]]+zenkaipop' "$HYPR" 2>/dev/null && autostart=0
         qtline=1;    grep -rqs 'QT_QPA_PLATFORMTHEME' "$HYPR" 2>/dev/null && qtline=0
         have qt6ct || qtline=0
         [ -n "${QT_QPA_PLATFORMTHEME:-}" ] && qtline=0   # something already themes Qt apps (e.g. kde): don't override it
         [ "$IS_KDE" = 1 ] && qtline=0
         if [ "$mode" = lua ]; then
-            f="$HYPR/sekaipop_session.lua"
+            f="$HYPR/zenkaipop_session.lua"
             {
-                echo '-- sekaipop_session.lua  (written by install-deps.sh; safe to edit or delete)'
+                echo '-- zenkaipop_session.lua  (written by install-deps.sh; safe to edit or delete)'
                 echo '-- Glue a bare Hyprland session needs so portals (screen sharing) and apps work.'
                 echo 'hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")'
                 [ "$qtline" = 1 ] && echo 'hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")'
                 echo 'hl.on("hyprland.start", function()'
                 echo '    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")'
-                [ "$autostart" = 1 ] && echo '    hl.exec_cmd("qs -c sekaipop")'
+                [ "$autostart" = 1 ] && echo '    hl.exec_cmd("qs -c zenkaipop")'
                 echo 'end)'
             } > "$tmp"
-            reqline='pcall(require, "sekaipop_session")'
+            reqline='pcall(require, "zenkaipop_session")'
         else
-            f="$HYPR/sekaipop_session.conf"
+            f="$HYPR/zenkaipop_session.conf"
             {
-                echo '# sekaipop_session.conf  (written by install-deps.sh; safe to edit or delete)'
+                echo '# zenkaipop_session.conf  (written by install-deps.sh; safe to edit or delete)'
                 echo 'env = ELECTRON_OZONE_PLATFORM_HINT,auto'
                 [ "$qtline" = 1 ] && echo 'env = QT_QPA_PLATFORMTHEME,qt6ct'
                 echo 'exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP'
-                [ "$autostart" = 1 ] && echo 'exec-once = qs -c sekaipop'
+                [ "$autostart" = 1 ] && echo 'exec-once = qs -c zenkaipop'
             } > "$tmp"
-            reqline='source = ~/.config/hypr/sekaipop_session.conf'
+            reqline='source = ~/.config/hypr/zenkaipop_session.conf'
         fi
         if [ -e "$f" ]; then
             if cmp -s "$tmp" "$f"; then
@@ -366,35 +366,35 @@ if [ "$SESSION" = 1 ]; then
         fi
         rm -f "$tmp"
         cfg="$HYPR/hyprland.$mode"
-        if grep -qsF 'sekaipop_session' "$cfg"; then
-            info "$cfg already loads sekaipop_session"
+        if grep -qsF 'zenkaipop_session' "$cfg"; then
+            info "$cfg already loads zenkaipop_session"
         elif ask "Add  $reqline  to $cfg (a backup is saved next to it)?"; then
-            run cp "$cfg" "$cfg.sekaipop.bak"
+            run cp "$cfg" "$cfg.zenkaipop.bak"
             run_sh "printf '\\n%s\\n' '$reqline' >> '$cfg'"
             [ "$DRY" = 1 ] || info "added  $reqline  to $cfg"
         else
             warn "add this line to $cfg yourself:  $reqline"
         fi
-        [ "$mode" = lua ] && ! grep -rqs 'sekaipop_overrides' "$HYPR/hyprland.lua" 2>/dev/null && \
-            warn 'also add this line to hyprland.lua so the Settings-panel Hyprland changes survive reloads:  pcall(require, "sekaipop_overrides")'
+        [ "$mode" = lua ] && ! grep -rqs 'zenkaipop_overrides' "$HYPR/hyprland.lua" 2>/dev/null && \
+            warn 'also add this line to hyprland.lua so the Settings-panel Hyprland changes survive reloads:  pcall(require, "zenkaipop_overrides")'
     fi
 fi
 
 # ---------------------------------------------------------------- done
-[ "${SEKAIPOP_FULL_INSTALL:-0}" = 1 ] || step "Done"
+[ "${ZENKAIPOP_FULL_INSTALL:-0}" = 1 ] || step "Done"
 if [ "${#FAILED[@]}" -gt 0 ]; then
     printf '  %s%d problem(s):%s\n' "$R" "${#FAILED[@]}" "$Z"
     for m in "${FAILED[@]}"; do printf '    %s%s%s %s\n' "$R" "$G_BAD" "$Z" "$m"; done
 fi
 # when install.sh runs this, it prints its own "Next" and runs the check itself
-[ "${SEKAIPOP_FULL_INSTALL:-0}" = 1 ] && exit "${#FAILED[@]}"
+[ "${ZENKAIPOP_FULL_INSTALL:-0}" = 1 ] && exit "${#FAILED[@]}"
 if [ "${#FAILED[@]}" -eq 0 ]; then result ok "Dependencies are in place"; else result bad "Finished with ${#FAILED[@]} problem(s), see above"; fi
 printf '\n  %sNext%s\n' "$B" "$Z"
 nx "Log out and back in (group membership and user services need a fresh session)."
 printf '      %sStart Hyprland as the plain Hyprland session, not the uwsm one.%s\n' "$D" "$Z"
-nx "Copy the rice folder to ${B}~/.config/quickshell/sekaipop${Z}"
+nx "Copy the rice folder to ${B}~/.config/quickshell/zenkaipop${Z}"
 printf '      %sand run shaders/compile-shaders.sh once if your Qt is not 6.12.%s\n' "$D" "$Z"
 nx "Run ${B}./check-deps.sh${Z}, it should end with \"core missing: 0\"."
-nx "Start the shell:  ${B}qs -c sekaipop${Z}"
+nx "Start the shell:  ${B}qs -c zenkaipop${Z}"
 [ "$DRY" = 1 ] || { here=$(cd "$(dirname "$0")" && pwd); [ -f "$here/check-deps.sh" ] && { printf '\n'; bash "$here/check-deps.sh" --core; }; }
 [ "${#FAILED[@]}" -eq 0 ]

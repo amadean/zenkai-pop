@@ -1,6 +1,6 @@
 # The app list and Quickshell's rescans
 
-How `sekaipop/services/AppSource.qml` keeps its list of apps in step with Quickshell's
+How `zenkaipop/services/AppSource.qml` keeps its list of apps in step with Quickshell's
 `DesktopEntries`, and why it must not simply bind to `DesktopEntries.applications.values`
 (issue #128: the shell froze at 100% CPU when a terminal or a video player opened).
 
@@ -53,7 +53,7 @@ a 40 ms worst stall. The real shell also had its Apps grid re-diff every rebuild
 
 ## Checking it
 
-- `node tests/launcher-test/app_source_rescan_test.js` (from `sekaipop/`): the wiring,
+- `node tests/launcher-test/app_source_rescan_test.js` (from `zenkaipop/`): the wiring,
   and the real functions against fake entries that count field reads.
 - `node tests/launcher-test/rank_unit.js`: the search ranking is unchanged.
 - Live: a Quickshell config holding a copy of `AppSource.qml` with stub `SettingsService`,

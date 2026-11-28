@@ -2,7 +2,7 @@
 
 After how long without input the screen locks, the screen turns off, and the machine
 suspends or hibernates, each of them optional. Issue
-[#101](https://github.com/zenyxsa/sekai-pop/issues/101).
+[#101](https://github.com/zenyxsa/zenkai-pop/issues/101).
 
 ## Using it
 
@@ -21,12 +21,12 @@ suspends or hibernates, each of them optional. Issue
   logind says the machine can't hibernate, the *Sleep by* note says so.
 - From a script (minutes, 0 = never):
 
-      qs -c sekaipop ipc call options set idle.lock 10
-      qs -c sekaipop ipc call options set idle.screenOff 0
-      qs -c sekaipop ipc call options set idle.sleep 30
-      qs -c sekaipop ipc call options set idle.sleepAction hibernate
-      qs -c sekaipop ipc call idle status
-      qs -c sekaipop ipc call idle link
+      qs -c zenkaipop ipc call options set idle.lock 10
+      qs -c zenkaipop ipc call options set idle.screenOff 0
+      qs -c zenkaipop ipc call options set idle.sleep 30
+      qs -c zenkaipop ipc call options set idle.sleepAction hibernate
+      qs -c zenkaipop ipc call idle status
+      qs -c zenkaipop ipc call idle link
 
 - Presets never change these. They are about this machine, not about how the desktop looks.
 
@@ -37,7 +37,7 @@ Keep Awake's systemd idle inhibitor, the `org.freedesktop.ScreenSaver` inhibits 
 send, and Wayland's idle inhibitors. Quickshell's own idle monitor only sees the last of
 those.
 
-The shell writes what hypridle waits for to `~/.config/sekaipop/idle.conf`, and the
+The shell writes what hypridle waits for to `~/.config/zenkaipop/idle.conf`, and the
 shipped `~/.config/hypr/hypridle.conf` reads it with `source =`. hypridle reads its
 config only when it starts, so a change restarts it. The old hypridle is stopped first,
 so the new one can take over the ScreenSaver interface, and a hypridle running as a
@@ -54,10 +54,10 @@ startup, when it doesn't match them), so edits made in it don't last.
 this has its own `listener { }` blocks and doesn't read `idle.conf`, so the times in the
 Settings would do nothing. The section then shows **Use these times**, which:
 
-- keeps a copy of `hypridle.conf` as it was, once, as `hypridle.conf.sekaipop-bak`;
-- comments out its `listener { }` blocks (each line starts with `# sekaipop-idle: `), so the
+- keeps a copy of `hypridle.conf` as it was, once, as `hypridle.conf.zenkaipop-bak`;
+- comments out its `listener { }` blocks (each line starts with `# zenkaipop-idle: `), so the
   two sets of times can't both run;
-- adds `source = ~/.config/sekaipop/idle.conf` (the full path) at the end, and restarts hypridle.
+- adds `source = ~/.config/zenkaipop/idle.conf` (the full path) at the end, and restarts hypridle.
 
 The `general { }` block and any other lines of yours stay. A `hypridle.conf` that is a
 symlink (a dotfiles repo) isn't edited: the message names the line to add. With no
@@ -78,7 +78,7 @@ and restarts hypridle.
   `hyprland.conf`.
 - `services/SettingsService.qml`: `idle.lock`, `idle.screenOff`, `idle.sleep`,
   `idle.sleepAction`. `services/DesktopPresetService.qml`: `idle.` is in `keepPrefix`.
-- `modules/sekai/settings/SettingsPageGeneral.qml`: the *Idle & sleep* section.
+- `modules/zenkai/settings/SettingsPageGeneral.qml`: the *Idle & sleep* section.
 - `hypr/hypridle.conf`: the `general { }` block and the `source =` line, no listeners.
 - `tests/idle-test/idle_test.js`: the script against a throwaway config folder, with
   stand-ins for hypridle, and the wiring around it.

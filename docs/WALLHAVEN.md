@@ -9,7 +9,7 @@ ordinary wallpaper: per monitor, lockscreen, presets and the Matugen colours all
 
 - **My folder | Wallhaven**, the switch beside the "Wallpapers" title, or **Ctrl+Tab**.
   The picker opens on your folder every time, except
-  `qs -c sekaipop ipc call wallpaperpicker wallhaven`, which opens it on Wallhaven.
+  `qs -c zenkaipop ipc call wallpaperpicker wallhaven`, which opens it on Wallhaven.
 - **Search** as you would on the site: words or tags, `-tag` to leave one out, `@user` for
   someone's uploads, `like:<id>` for similar pictures. With no search it shows the month's top.
 - **Sort**: Relevance (needs a search), Top (over a day ... a year), Latest, Views,
@@ -30,11 +30,11 @@ SFW only, with no account or API key.
 
 | Piece | File |
 |---|---|
-| The rules: the search URL, reading the answer, the filters and their wording, file names, the rate limit | `sekaipop/modules/common/functions/WallhavenMath.js` |
-| Fetching: search, download (atomic; stopped, it takes curl and the `.part` with it), what is already there | `sekaipop/scripts/wallpapers/wallhaven.sh` |
-| Searching, paging, downloading, progress, cancel, the retry countdown, the remembered filters | `sekaipop/services/WallhavenService.qml` |
-| The picker: source, gallery, toolbar, messages, viewer | `sekaipop/modules/sekai/wallpaperSelector/WallpaperFace.qml` and `Wallhaven*.qml`, `WallpaperSourceSwitch.qml` |
-| Tests | `sekaipop/tests/wallhaven-test/wallhaven_unit.js` |
+| The rules: the search URL, reading the answer, the filters and their wording, file names, the rate limit | `zenkaipop/modules/common/functions/WallhavenMath.js` |
+| Fetching: search, download (atomic; stopped, it takes curl and the `.part` with it), what is already there | `zenkaipop/scripts/wallpapers/wallhaven.sh` |
+| Searching, paging, downloading, progress, cancel, the retry countdown, the remembered filters | `zenkaipop/services/WallhavenService.qml` |
+| The picker: source, gallery, toolbar, messages, viewer | `zenkaipop/modules/zenkai/wallpaperSelector/WallpaperFace.qml` and `Wallhaven*.qml`, `WallpaperSourceSwitch.qml` |
+| Tests | `zenkaipop/tests/wallhaven-test/wallhaven_unit.js` |
 
 On Wallhaven the gallery's list (`matched`) holds the results in the same shape as the
 folder's pictures, each with a `wh` (the result). A result's `filePath` is where its download
@@ -52,7 +52,7 @@ like any other picture.
 
 ## Where it departs from the handoff
 
-The design is a Claude Design canvas (the "Wallhaven" page of *SekaiPop Keys in Settings*),
+The design is a Claude Design canvas (the "Wallhaven" page of *ZenkaiPop Keys in Settings*),
 kept locally in `docs/handoffs/wallhaven/`.
 
 - **Only what is new was built.** The handoff redraws the whole picker (title, clock, toolbar,

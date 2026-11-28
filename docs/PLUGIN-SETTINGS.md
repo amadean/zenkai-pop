@@ -23,13 +23,13 @@ work, and the manifest fields this reads, are in [PLUGINS.md](PLUGINS.md).
   the files again, so a token put in place while the shell runs is picked up.
 - **Folders that did not load.** They appear after the plugins, dashed and marked SKIPPED. Each
   one says what is wrong in plain words, who has to fix it, and the shell's own message (for a bug
-  report), with one button: **Check for updates** when the plugin is for a newer SekaiPop,
+  report), with one button: **Check for updates** when the plugin is for a newer ZenkaiPop,
   **Open its folder** otherwise.
-- **No plugins.** The card says where plugins go (`~/.config/sekaipop/plugins/`) and offers
+- **No plugins.** The card says where plugins go (`~/.config/zenkaipop/plugins/`) and offers
   **Reload**, **Open the folder** (made if missing) and a link to PLUGINS.md.
 - **From Edit Desktop.** A selected plugin widget with settings or secrets has a **Settings** key
   beside its EDITING tag. It closes Edit Desktop and opens Settings > Desktop on that monitor,
-  scrolled to Plugins, with the plugin open. `qs -c sekaipop ipc call plugins settings <id>` does
+  scrolled to Plugins, with the plugin open. `qs -c zenkaipop ipc call plugins settings <id>` does
   the same from a script or a keybind.
 - The card says once, at its foot, that a plugin runs with the shell's full rights.
 
@@ -41,10 +41,10 @@ work, and the manifest fields this reads, are in [PLUGINS.md](PLUGINS.md).
 | `modules/common/functions/PluginForm.js` | Everything the card works out: the form (`form`, `row`: control kind, label, changed, the default as text), `changedKeys`, `countText`, `hasForm`, `warnText`, `secretInfo`, and `skipInfo` (a code in plain words). Pure functions, tested in node. |
 | `services/PluginState.qml` | `secretSources` (`env` / `file` / "" per secret, never a value), `reloadSecrets()`, `resetSetting()`, `resetAll()`. |
 | `services/PluginService.qml` | `monitorsOf()`, `openFolder()`, and `settingsTarget` + `settingsWanted` for the Edit Desktop key. |
-| `modules/sekai/settings/SettingsPluginsCard.qml` | The card, on the Desktop page after Widgets. One `PluginRow` per plugin, swapped for a `PluginEditor` while it is open; one `PluginRow` per skipped folder. |
+| `modules/zenkai/settings/SettingsPluginsCard.qml` | The card, on the Desktop page after Widgets. One `PluginRow` per plugin, swapped for a `PluginEditor` while it is open; one `PluginRow` per skipped folder. |
 | `PluginEditor.qml`, `PluginSettingRow.qml`, `PluginSecretRow.qml`, `PluginSectionHead.qml`, `PluginBadge.qml`, `PluginDiamond.qml` | The open plugin and its pieces. A setting's control is the shell's own: `SettingText`, `SettingChoice`, `SettingSlider`, `SettingStepper`, `SettingToggle`. |
-| `modules/sekai/editMode/EditChrome.qml` | The Settings key beside EDITING. |
-| `modules/sekai/quickPanel/QuickPanel.qml` | Answers `settingsWanted`: closes Edit Desktop, then opens Settings on the Desktop page of that monitor. |
+| `modules/zenkai/editMode/EditChrome.qml` | The Settings key beside EDITING. |
+| `modules/zenkai/quickPanel/QuickPanel.qml` | Answers `settingsWanted`: closes Edit Desktop, then opens Settings on the Desktop page of that monitor. |
 
 The open plugin's rows are made from the manifest alone (which keys, in which group), and each
 row reads its own value. Built from the values, a slider would be rebuilt under the pointer on
@@ -62,7 +62,7 @@ the repository disagreed, the repository won:
   manifest either).
 - **Reload for secrets** only reads the files again. An environment variable is the shell's own,
   fixed when it starts, which the card already says ("set before the shell starts").
-- **Check for updates** on a "made for a newer SekaiPop" row runs the update check that was
+- **Check for updates** on a "made for a newer ZenkaiPop" row runs the update check that was
   already there (`UpdateService.check`), not a new one.
 - **The skip messages** come from a `code` on each refusal, not from matching the message text, so
   the shell's wording can change without breaking them. A folder whose plugin.json is missing a
@@ -83,6 +83,6 @@ the repository disagreed, the repository won:
 ## Tests
 
 ```sh
-node sekaipop/tests/plugin-test/manifest_unit.js   # settingsInfo / groups parsing, skip codes
-node sekaipop/tests/plugin-test/form_unit.js       # the form, labels, fallbacks, skip reasons
+node zenkaipop/tests/plugin-test/manifest_unit.js   # settingsInfo / groups parsing, skip codes
+node zenkaipop/tests/plugin-test/form_unit.js       # the form, labels, fallbacks, skip reasons
 ```
