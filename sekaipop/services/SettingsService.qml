@@ -238,6 +238,7 @@ Singleton {
         "wallpaper.thumbs": true,       // cache small thumbnails for the picker
         "wallpaper.video": true,        // play video wallpapers (off = their first frame)
         "wallpaper.mpvpaper": true,
+        "wallpaper.hwdec": "auto",      // hardware video decode: auto | vaapi | software
         "wallpaper.videoPause": "fullscreen",
         "wallpaper.videoResume": "pause",
         "wallpaper.randomMinutes": 0,   // change to a random wallpaper every N minutes (0 = never)

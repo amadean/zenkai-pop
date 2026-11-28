@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
+import "../modules/common/functions/VideoHwdecMath.js" as HwdecMath
 
 // The system side of the wallpaper switcher (same role as
 // TraySource.qml for the tray, MediaSource.qml for MPRIS): pure
@@ -554,6 +555,82 @@ Singleton {
     function videoFor(name) {
         const p = root.pathFor(name);
         return root.isVideo(p) && SettingsService.flag("wallpaper.video") && root.imageFor(p) !== "";
+    }
+
+    // ===== hardware video decode (Auto / Intel VA-API / Software) =====
+    readonly property string hwdecProbeScript: Directories.script("wallpapers/hwdec-probe.sh")
+    readonly property string hwdecMode: HwdecMath.normalizeMode(SettingsService.get("wallpaper.hwdec"))
+    property var hwdecProbe: ({
+        probed: false,
+        hasVainfo: false,
+        nodes: [],
+        results: [],
+        available: false,
+        intelAvailable: false,
+        device: "",
+        driver: "",
+        reason: ""
+    })
+    property bool hwdecRuntimeFailed: false
+    property string hwdecRuntimeError: ""
+    property string _lastFallbackNotice: ""
+
+    readonly property var hwdecState: HwdecMath.resolveHwdec(
+        root.hwdecMode,
+        root.hwdecProbe,
+        root.hwdecRuntimeFailed
+    )
+
+    function probeHwdec() {
+        if (!hwdecProbeProc.running)
+            hwdecProbeProc.running = true;
+    }
+
+    function setHwdecMode(mode) {
+        const next = HwdecMath.normalizeMode(mode);
+        root.hwdecRuntimeFailed = false;
+        root.hwdecRuntimeError = "";
+        root._lastFallbackNotice = "";
+        SettingsService.set("wallpaper.hwdec", next);
+        root.probeHwdec();
+    }
+
+    function reportHwdecFailure(reason) {
+        root.hwdecRuntimeError = String(reason || "");
+        if (!root.hwdecRuntimeFailed)
+            root.hwdecRuntimeFailed = true;
+    }
+
+    onHwdecModeChanged: {
+        root.hwdecRuntimeFailed = false;
+        root.hwdecRuntimeError = "";
+        root._lastFallbackNotice = "";
+        if (!root.hwdecProbe.probed)
+            root.probeHwdec();
+    }
+
+    onHwdecStateChanged: {
+        const st = root.hwdecState;
+        if (st && st.fallback && st.message !== "" && st.message !== root._lastFallbackNotice) {
+            root._lastFallbackNotice = st.message;
+            console.warn("WallpaperService:", st.message);
+            if (SettingsService.flag("wallpaper.video")) {
+                Quickshell.execDetached([
+                    "notify-send", "-a", "SekaiPop", "-i", "video-display",
+                    "Video wallpaper hardware decode", st.message
+                ]);
+            }
+        }
+    }
+
+    Process {
+        id: hwdecProbeProc
+        command: ["sh", root.hwdecProbeScript]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.hwdecProbe = HwdecMath.parseProbeLines(text);
+            }
+        }
     }
 
     // First frames are made one at a time. A job is {path, target, apply, lock}:
@@ -1135,6 +1212,8 @@ Singleton {
         target: SettingsService
         function onLoadedChanged() {
             scanDebounce.restart();
+            if (SettingsService.loaded && SettingsService.flag("wallpaper.video"))
+                root.probeHwdec();
         }
     }
 
@@ -1268,6 +1347,12 @@ Singleton {
 
         function getlockmonitor(monitor: string): string {
             return root.lockPathFor(monitor);
+        }
+
+        function hwdec(mode: string): string {
+            if (mode === "auto" || mode === "vaapi" || mode === "software")
+                root.setHwdecMode(mode);
+            return root.hwdecState.effective + " (" + root.hwdecState.message + ")";
         }
     }
 }

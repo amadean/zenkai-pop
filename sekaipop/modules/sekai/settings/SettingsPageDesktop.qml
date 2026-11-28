@@ -8,7 +8,10 @@ SettingsPage {
     id: page
 
     readonly property var src: host ? host.source : null
-    onVisibleChanged: if (visible) AppThemeService.refreshStatus()
+    onVisibleChanged: if (visible) {
+        AppThemeService.refreshStatus()
+        WallpaperService.probeHwdec()
+    }
 
     // The lockscreen wallpaper's name (no folder, no extension), for its tile.
     readonly property string lockName: {
@@ -179,6 +182,32 @@ SettingsPage {
             detail: SettingsService.flag("wallpaper.mpvpaper") ? "Hardware decoding, lighter" : "Built-in player"
             checked: SettingsService.flag("wallpaper.mpvpaper")
             onToggled: SettingsService.toggle("wallpaper.mpvpaper")
+        }
+
+        SettingChoice {
+            label: "Hardware decode"
+            sublabel: WallpaperService.hwdecState.message
+            current: WallpaperService.hwdecMode
+            options: [
+                { id: "auto", label: "Auto", icon: "auto_awesome" },
+                { id: "vaapi", label: "Intel VA-API", icon: "memory" },
+                { id: "software", label: "Software (CPU)", icon: "developer_board" }
+            ]
+            onPicked: id => WallpaperService.setHwdecMode(id)
+        }
+
+        Text {
+            visible: WallpaperService.hwdecState.fallback
+                || (!SettingsService.flag("wallpaper.mpvpaper") && WallpaperService.hwdecMode === "vaapi")
+            width: page.fullWidth
+            wrapMode: Text.WordWrap
+            text: !SettingsService.flag("wallpaper.mpvpaper") && WallpaperService.hwdecMode === "vaapi"
+                ? "Note: Intel VA-API requires mpvpaper; the built-in QtMultimedia player uses its own backend."
+                : WallpaperService.hwdecState.message
+            color: ScrapbookTheme.accentPink
+            font.family: Theme.fontFamily
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
         }
 
         SettingChoice {

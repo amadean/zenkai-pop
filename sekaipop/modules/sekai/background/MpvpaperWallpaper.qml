@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "../../common/functions/VideoHwdecMath.js" as HwdecMath
 
 // Video wallpaper through mpvpaper instead of QtMultimedia.
 //
@@ -42,7 +43,16 @@ Item {
     signal failed()
 
     // Extra mpv options; the defaults are the ones a wallpaper wants.
-    property string mpvOptions: "no-audio loop=inf panscan=1.0 hwdec=auto-safe terminal=no screenshot-format=jpg screenshot-jpeg-quality=95"
+    property string baseMpvOptions: "no-audio loop=inf panscan=1.0 terminal=no screenshot-format=jpg screenshot-jpeg-quality=95"
+    readonly property var hwdecState: WallpaperService.hwdecState
+    readonly property string mpvOptions: HwdecMath.buildMpvOptions(root.baseMpvOptions, root.hwdecState)
+
+    // Track the hwdec/device the running mpvpaper process was launched with so
+    // selector changes can apply live via IPC or restart cleanly without restarting the shell.
+    property string activeHwdec: ""
+    property string activeVaapiDevice: ""
+    property string activeEffective: ""
+    property bool restarting: false
 
     // mpv's control socket (one per output)
     readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp")
@@ -64,7 +74,7 @@ Item {
     property bool capturing: false
 
     readonly property bool wanted: root.path !== "" && root.screenName !== ""
-        && !root.gone && (!root.paused || !root.stopOnPause)
+        && !root.gone && !root.restarting && (!root.paused || !root.stopOnPause)
 
     property double startedAt: 0
     property int connectTries: 0
@@ -128,7 +138,60 @@ Item {
                 root.resumeAt = r.data
             else if (r.request_id === 2)
                 root.finishCapture(r.error === "success")
+            else if (r.request_id === 4) {
+                const cur = typeof r.data === "string" ? r.data : ""
+                if (root.activeEffective === "vaapi" && (r.error !== "success" || cur === "" || cur === "no")) {
+                    WallpaperService.reportHwdecFailure("mpv hwdec-current=" + (cur || "none"))
+                }
+            } else if (r.request_id === 5 && r.error === "success" && typeof r.data === "number" && r.data > 0.05) {
+                root.startAt = r.data
+            }
         } catch (e) {
+        }
+    }
+
+    function applyHwdecLive() {
+        const st = root.hwdecState
+        if (!proc.running)
+            return
+        if (st.hwdec === root.activeHwdec && st.vaapiDevice === root.activeVaapiDevice)
+            return
+        if (sock.connected && st.vaapiDevice === root.activeVaapiDevice) {
+            root.activeHwdec = st.hwdec
+            root.activeEffective = st.effective
+            root.sendCommand(["set_property", "hwdec", st.hwdec], 11)
+            sock.flush()
+            if (st.effective === "vaapi")
+                hwdecVerifyTimer.restart()
+            return
+        }
+        // Device changed (e.g. adding/removing vaapi-device=/dev/dri/renderD128) or socket not ready:
+        // restart mpvpaper for this output cleanly without restarting the shell.
+        if (sock.connected) {
+            root.sendCommand(["get_property", "time-pos"], 5)
+            root.sendCommand(["quit"], 12)
+            sock.flush()
+        }
+        root.restarting = true
+        hwdecRestartTimer.restart()
+    }
+
+    onHwdecStateChanged: root.applyHwdecLive()
+
+    Timer {
+        id: hwdecRestartTimer
+        interval: 80
+        onTriggered: root.restarting = false
+    }
+
+    Timer {
+        id: hwdecVerifyTimer
+        interval: 600
+        onTriggered: {
+            if (proc.running && sock.connected && root.activeEffective === "vaapi") {
+                root.sendCommand(["get_property", "hwdec-current"], 4)
+                sock.flush()
+            }
         }
     }
 
@@ -182,6 +245,9 @@ Item {
             root.startedAt = Date.now()
             root.connectTries = 0
             root.startAt = 0
+            root.activeHwdec = root.hwdecState.hwdec
+            root.activeVaapiDevice = root.hwdecState.vaapiDevice
+            root.activeEffective = root.hwdecState.effective
             // mpvpaper maps its surface a little after it starts (and slower on
             // a big video): put the desktop widgets back on top once it is
             // there. Twice, so a slow start is caught too.
@@ -190,11 +256,16 @@ Item {
         }
         onExited: (code, status) => {
             sock.connected = false
-            // Asked to stop (paused, path changed, item destroyed): nothing to report.
+            hwdecVerifyTimer.stop()
+            // Asked to stop (paused, path changed, item destroyed, hwdec restart): nothing to report.
             if (!root.wanted)
                 return
-            // Died almost at once while it was wanted: it never worked.
+            // Died almost at once while VA-API was active: fall back to software decoding first.
             if (code !== 0 && Date.now() - root.startedAt < 3000) {
+                if (root.activeEffective === "vaapi" && !WallpaperService.hwdecRuntimeFailed) {
+                    WallpaperService.reportHwdecFailure("mpvpaper exited with code " + code + " under VA-API")
+                    return
+                }
                 console.warn("MpvpaperWallpaper: mpvpaper exited with code " + code
                     + " right after starting (is it installed? `mpvpaper -d` lists outputs); using the built-in player")
                 root.failed()
@@ -211,6 +282,8 @@ Item {
         // The state may have changed while it was connecting.
         onConnectedChanged: if (connected) {
             root.sendPause()
+            if (root.activeEffective === "vaapi")
+                hwdecVerifyTimer.restart()
             // mpv's socket is up, so its surface is too.
             WallpaperService.restackWidgets()
         }

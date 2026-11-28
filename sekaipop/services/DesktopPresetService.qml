@@ -174,6 +174,7 @@ Singleton {
         "wallpaper.thumbs",
         "wallpaper.video",
         "wallpaper.mpvpaper",
+        "wallpaper.hwdec",
         "wallpaper.videoPause",
         "wallpaper.videoResume"
     ]
