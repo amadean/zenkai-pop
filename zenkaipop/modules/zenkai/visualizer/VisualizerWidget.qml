@@ -947,7 +947,7 @@ PanelWindow {
                                         }
                                     }
 
-                                    // (bars is plain QML and tide has its own shader above; the rest are end4-pC's shaders plus zenkaipop's ribbons, scope and pulse.
+                                    // (bars is plain QML and tide has its own shader above; the rest are end4-pC's shaders plus zenkaipop's ribbons, scope, pulse, ventilator and ocean.
                                     // The Zenkai card has no shader: loading one for it asked for a sekai.frag.qsb that doesn't exist.)
                                     Loader {
                                         anchors.fill: parent

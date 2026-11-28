@@ -14,16 +14,16 @@ ShaderEffect {
     property color color1
     property color color2
     property color color3
-    // zenkaipop's own styles (ribbons, scope, pulse): the outline colour
+    // zenkaipop's own styles (ribbons, scope, pulse, ventilator, ocean): the outline colour
     property color ink: "#1c2a4a"
     // Ring only: texture provider for the cover, and whether it holds one
     property Item cover: null
     property real hasCover: 0
-    // Ribbons only: 1 drops the halftone, strands, speed lines and extra sparkles (performance Lite)
+    // Ribbons / Ventilator / Ocean: 1 drops extra grid/foam/sparkles (performance Lite)
     property real lite: 0
 
     readonly property real time: engine.time
-    readonly property bool soft: style === "ribbons"
+    readonly property bool soft: style === "ribbons" || style === "ventilator" || style === "ocean"
     readonly property bool punch: style === "scope" || style === "pulse"
     property real kick: 0
     property real kickAvg: 0

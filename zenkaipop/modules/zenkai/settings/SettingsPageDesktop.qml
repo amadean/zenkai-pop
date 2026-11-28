@@ -468,7 +468,7 @@ SettingsPage {
 
         SettingChoice {
             label: "Visualizer style"
-            sublabel: "Sekai keys, Tide, Ribbons, Scope, Pulse, or end4's"
+            sublabel: "Zenkai keys, Tide, Ribbons, Scope, Pulse, Ventilator, Ocean Waves, or end4's"
             current: VisualizerService.style
             options: [
                 { id: "zenkai", label: "Zenkai", icon: "piano" },
@@ -480,7 +480,9 @@ SettingsPage {
                 { id: "tide", label: "Tide", icon: "waves" },
                 { id: "ribbons", label: "Ribbons", icon: "ssid_chart" },
                 { id: "scope", label: "Scope", icon: "monitor_heart" },
-                { id: "pulse", label: "Pulse", icon: "blur_on" }
+                { id: "pulse", label: "Pulse", icon: "blur_on" },
+                { id: "ventilator", label: "Ventilator", icon: "monitor_heart" },
+                { id: "ocean", label: "Ocean Waves", icon: "waves" }
             ]
             onPicked: id => VisualizerService.setStyle(id)
         }

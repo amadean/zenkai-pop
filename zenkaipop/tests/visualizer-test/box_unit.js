@@ -41,4 +41,18 @@ for (const [sw, sh] of screens) for (const k of scales) for (const [cw, ch] of s
     }
 }
 console.log(n + " cases, " + bad + " failures");
+
+const fs = require("fs"), path = require("path"), assert = require("assert");
+const top = path.join(__dirname, "..", "..");
+const vizSvc = fs.readFileSync(path.join(top, "services/VisualizerService.qml"), "utf8");
+const desktopPage = fs.readFileSync(path.join(top, "modules/zenkai/settings/SettingsPageDesktop.qml"), "utf8");
+const shaderLayer = fs.readFileSync(path.join(top, "modules/zenkai/visualizer/ShaderVisualizerLayer.qml"), "utf8");
+for (const style of ["ventilator", "ocean"]) {
+    assert.ok(vizSvc.includes(`"${style}"`), `VisualizerService missing ${style}`);
+    assert.ok(desktopPage.includes(`id: "${style}"`), `SettingsPageDesktop missing ${style}`);
+    assert.ok(shaderLayer.includes(`"${style}"`), `ShaderVisualizerLayer missing ${style}`);
+    assert.ok(fs.existsSync(path.join(top, `shaders/visualizer/${style}.frag`)), `missing ${style}.frag`);
+    assert.ok(fs.existsSync(path.join(top, `shaders/visualizer/${style}.frag.qsb`)), `missing ${style}.frag.qsb`);
+}
+
 process.exit(bad ? 1 : 0);

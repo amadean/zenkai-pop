@@ -28,13 +28,13 @@ Singleton {
 
     // Which look: "zenkai" (the keycap card, ZenkaiVisualizer.qml) or one of end4-pC's
     // visualizers: "bars", "aurora", "dots", "mirror" (a band across the bottom of the
-    // screen), "tide" (zenkaipop's own: layered paper waves, TideVisualizer.qml), "ribbons" (zenkaipop's own: neon ribbon waves, shaders/visualizer/ribbons.frag), "scope" (zenkaipop's own: oscilloscope trace with afterglow, shaders/visualizer/scope.frag), "pulse" (zenkaipop's own: halftone dot matrix, shaders/visualizer/pulse.frag) and "ring" (a round one, movable like the card). See VisualizerWidget.qml.
+    // screen), "tide" (zenkaipop's own: layered paper waves, TideVisualizer.qml), "ribbons" (zenkaipop's own: neon ribbon waves, shaders/visualizer/ribbons.frag), "scope" (zenkaipop's own: oscilloscope trace with afterglow, shaders/visualizer/scope.frag), "pulse" (zenkaipop's own: halftone dot matrix, shaders/visualizer/pulse.frag), "ventilator" (zenkaipop's own: zigzag respiratory/ECG trace, shaders/visualizer/ventilator.frag), "ocean" (zenkaipop's own: rolling ocean wave swells, shaders/visualizer/ocean.frag) and "ring" (a round one, movable like the card). See VisualizerWidget.qml.
     property string style: "zenkai"
-    readonly property var styles: ["zenkai", "bars", "aurora", "ring", "dots", "mirror", "tide", "ribbons", "scope", "pulse"]
+    readonly property var styles: ["zenkai", "bars", "aurora", "ring", "dots", "mirror", "tide", "ribbons", "scope", "pulse", "ventilator", "ocean"]
     readonly property bool isZenkai: root.style === "zenkai" || root.style === "sekai"
     readonly property bool isRing: root.style === "ring"
     readonly property bool isBand: root.style === "bars" || root.style === "aurora"
-        || root.style === "dots" || root.style === "mirror" || root.style === "tide" || root.style === "ribbons" || root.style === "scope" || root.style === "pulse"
+        || root.style === "dots" || root.style === "mirror" || root.style === "tide" || root.style === "ribbons" || root.style === "scope" || root.style === "pulse" || root.style === "ventilator" || root.style === "ocean"
     // The band styles stay on the bottom edge; this is the y it was dragged to in
     // Edit Desktop (design pixels), -1 = the bottom.
     property real bandY: -1
