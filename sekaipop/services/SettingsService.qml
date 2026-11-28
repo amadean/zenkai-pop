@@ -173,6 +173,11 @@ Singleton {
         // off by default because they change how the desktop behaves, not how it looks: widget windows are
         // boxes around their cards, hidden widgets are freed, a video wallpaper pauses while a window is open.
         "perf.lowEnd": false,
+        // Visual effects (Settings -> Desktop -> Low-end & Effects): smooth hover/click feedback,
+        // transitions, and subtle animated backdrops; reduced mode disables heavy/ambient effects.
+        "effects.enabled": true,
+        "effects.reduced": false,
+        "effects.ambient": true,
         // Which overview `ipc call overview ...` opens: "board" (this shell's film strip)
         // or "scroll" (the ScrollOverview Hyprland plugin, niri-style; see ScrollOverviewService.qml).
         "overview.style": "board",
@@ -332,6 +337,11 @@ Singleton {
 
     // Number of keys that differ from the defaults (shown on About).
     readonly property int changedCount: Object.keys(root.values).length
+
+    // Effective UI effects flags, factoring in Low-end mode and Reduced effects.
+    readonly property bool reducedEffects: !root.flag("effects.enabled") || root.flag("effects.reduced") || root.flag("perf.lowEnd")
+    readonly property bool effectsActive: !root.reducedEffects
+    readonly property bool ambientEffectsActive: root.effectsActive && root.flag("effects.ambient")
 
     function set(key, value) {
         if (!(key in root.defaults))

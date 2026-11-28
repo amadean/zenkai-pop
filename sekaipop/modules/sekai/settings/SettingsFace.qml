@@ -270,6 +270,7 @@ Item {
             y: -face.screenInset
             width: face.width
             height: face.height
+            animate: face.active && !face.wallpapersUp
         }
     }
 

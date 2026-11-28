@@ -137,6 +137,7 @@ Pill {
     // mediaArea below already means the click half of this never
     // fires while there's nothing to click.
     pressed: mediaArea.pressed || root.keyPulse
+    hovered: mediaArea.containsMouse
 
     implicitWidth: artWidth + dividerWidth + textMargin * 2 + root.vizReserve
         + Math.max(titleText.implicitWidth, artistText.visible ? artistText.implicitWidth : 0)
@@ -339,6 +340,7 @@ Pill {
             PillWave {
                 points: root.points
                 live: root.playing
+                reducedEffects: SettingsService.reducedEffects
                 color: root.ink
                 fillAlpha: 0.35
             }
@@ -372,6 +374,7 @@ Pill {
             anchors.fill: parent
             anchors.margins: -root.ringWidth
             enabled: root.active
+            hoverEnabled: root.active
             cursorShape: root.active ? Qt.PointingHandCursor : Qt.ArrowCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 

@@ -646,16 +646,47 @@ SettingsPage {
     // One switch for the three savings that change how the desktop behaves (not how it looks);
     // services/SettingsService.qml `perf.lowEnd`, read by EditMode.qml and FocusService.qml.
     SectionCard {
-        title: "Low-end mode"
+        title: "Low-end mode & Effects"
 
         SettingToggle {
             icon: "battery_saver"
             label: "Low-end mode"
             detail: SettingsService.flag("perf.lowEnd")
-                ? "Widget windows shrink to their cards, hidden widgets are freed, a video wallpaper pauses while a window is open"
-                : "Off: nothing is changed"
+                ? "Compact widget windows, hidden widgets freed, video pauses, reduced effects"
+                : "Off: full quality and background effects"
             checked: SettingsService.flag("perf.lowEnd")
             onToggled: SettingsService.toggle("perf.lowEnd")
+        }
+
+        SettingToggle {
+            icon: "animation"
+            label: "UI effects"
+            detail: SettingsService.flag("effects.enabled")
+                ? "Smooth transitions and hover/click feedback"
+                : "Minimal instant transitions"
+            checked: SettingsService.flag("effects.enabled")
+            onToggled: SettingsService.toggle("effects.enabled")
+        }
+
+        SettingToggle {
+            icon: "speed"
+            label: "Reduced effects"
+            detail: SettingsService.reducedEffects
+                ? "Ambient motion and heavy blurs disabled"
+                : "Full ambient motion and blurs"
+            checked: SettingsService.flag("effects.reduced")
+            onToggled: SettingsService.toggle("effects.reduced")
+        }
+
+        SettingToggle {
+            visible: SettingsService.flag("effects.enabled") && !SettingsService.reducedEffects
+            icon: "auto_awesome"
+            label: "Animated backdrops"
+            detail: SettingsService.flag("effects.ambient")
+                ? "Subtle gradient drift and twinkling stars"
+                : "Static backdrop"
+            checked: SettingsService.flag("effects.ambient")
+            onToggled: SettingsService.toggle("effects.ambient")
         }
     }
 

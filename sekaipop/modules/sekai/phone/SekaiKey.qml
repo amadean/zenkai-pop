@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 
@@ -43,6 +44,7 @@ Item {
     // 0..1, the wipe. Follows `lit` unless something drives it directly.
     property real litP: lit ? 1 : 0
     Behavior on litP {
+        enabled: !SettingsService.reducedEffects
         NumberAnimation {
             duration: 220
             easing.type: Easing.OutCubic
@@ -108,8 +110,19 @@ Item {
         height: root.capH
         x: root.pressed ? root.shadowDx : 0
         y: root.pressed ? root.shadowDy : 0
+        transformOrigin: Item.Center
+        scale: root.pressed ? 0.98 : (root.hovered && SettingsService.effectsActive ? 1.015 : 1.0)
+
+        Behavior on scale {
+            enabled: !SettingsService.reducedEffects
+            NumberAnimation {
+                duration: root.pressed ? 70 : 180
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Behavior on x {
+            enabled: !SettingsService.reducedEffects
             NumberAnimation {
                 duration: root.pressed ? 80 : 260
                 easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack
@@ -118,6 +131,7 @@ Item {
         }
 
         Behavior on y {
+            enabled: !SettingsService.reducedEffects
             NumberAnimation {
                 duration: root.pressed ? 80 : 260
                 easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack

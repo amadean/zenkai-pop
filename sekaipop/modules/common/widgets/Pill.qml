@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 
 // Shared building block: a thick navy outline with a white "ring"
@@ -92,6 +93,7 @@ Item {
     // so the cap below reacts to the real press/release, not just a
     // completed click.
     property bool pressed: false
+    property bool hovered: false
 
     implicitHeight: mt.pillHeight + shadowDy
 
@@ -129,30 +131,28 @@ Item {
         height: root.capsule ? (root.capsuleV ? Math.max(0, root.height - root.shadowDy)
                                               : Math.min(root.height, mt.capChipHeight))
                              : root.capHeight
+        transformOrigin: Item.Center
+        scale: root.pressed ? 0.985 : (root.hovered && SettingsService.effectsActive ? 1.018 : 1.0)
+
+        Behavior on scale {
+            enabled: !SettingsService.reducedEffects
+            NumberAnimation {
+                duration: root.pressed ? 70 : 180
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Behavior on x {
+            enabled: !SettingsService.reducedEffects
             NumberAnimation {
                 duration: root.pressed ? 80 : 260
                 easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack
                 easing.overshoot: root.pressed ? 0 : 2.2
-                // Every pill in the Quick Panel's phone -- toggles,
-                // sliders -- presses in and springs back through this
-                // same Behavior. It used to call PanelActivity.touch()
-                // here, which meant every click or hover dropped the
-                // whole phone to reduced quality for the ~300ms of the
-                // bounce -- visible as a blur on click/hover since this
-                // Behavior runs on essentially every interaction. A
-                // one-shot ~300ms animation isn't the expensive case
-                // PanelActivity exists for (that's sustained per-frame
-                // redraw -- a drag, a hold, a scroll); it's cheap enough
-                // to just let it render at full quality. See
-                // PanelActivity and the *actually* continuous touch()
-                // calls (drag/scroll/hold) for the ones that still
-                // matter.
             }
         }
 
         Behavior on y {
+            enabled: !SettingsService.reducedEffects
             NumberAnimation {
                 duration: root.pressed ? 80 : 260
                 easing.type: root.pressed ? Easing.OutQuad : Easing.OutBack
