@@ -25,14 +25,17 @@ Item {
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/zenkaipop/cover-art"
     readonly property string filePath: root.cacheKey !== "" ? (root.cacheDir + "/" + Qt.md5(root.cacheKey)) : ""
     property bool downloaded: false
+    property string resolvedCoverFile: ""
+    property string fetchStdout: ""
     property int fetchGen: 0
     property int pendingGen: 0
     property string pendingPath: ""
 
     readonly property string coverUrl: {
         if (!root.enabled || root.cacheKey.length === 0) return "";
+        if (root.resolvedCoverFile !== "") return MM.toFileUrl(root.resolvedCoverFile);
         if (root.normalizedUrl.startsWith("file://")) return root.normalizedUrl;
-        return root.downloaded && root.filePath !== "" ? Qt.resolvedUrl(root.filePath) : "";
+        return root.downloaded && root.filePath !== "" ? MM.toFileUrl(root.filePath) : "";
     }
 
     readonly property var palette: {
@@ -44,15 +47,17 @@ Item {
     }
 
     onFilePathChanged: root.fetch()
+    onTrackUrlChanged: root.fetch()
     onEnabledChanged: root.fetch()
 
     function fetch() {
         root.fetchGen++;
         root.downloaded = false;
+        root.resolvedCoverFile = "";
         fetchDelay.stop();
         if (downloader.running)
             downloader.running = false;
-        if (!root.enabled || root.cacheKey.length === 0 || root.normalizedUrl.startsWith("file://")) return;
+        if (!root.enabled || root.cacheKey.length === 0) return;
         fetchDelay.restart();
     }
 
@@ -67,6 +72,7 @@ Item {
                 return;
             root.pendingGen = root.fetchGen;
             root.pendingPath = root.filePath;
+            root.fetchStdout = "";
             downloader.command = args;
             downloader.running = true;
         }
@@ -74,10 +80,16 @@ Item {
 
     Process {
         id: downloader
+        stdout: StdioCollector {
+            onStreamFinished: root.fetchStdout = text.trim()
+        }
         // exit 0 = the file is there and not empty
         onExited: code => {
-            if (code === 0 && root.pendingGen === root.fetchGen && root.pendingPath === root.filePath)
+            if (code === 0 && root.pendingGen === root.fetchGen && root.pendingPath === root.filePath) {
+                if (root.fetchStdout !== "")
+                    root.resolvedCoverFile = root.fetchStdout;
                 root.downloaded = true;
+            }
         }
     }
 

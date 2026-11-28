@@ -3,7 +3,7 @@
 const fs = require("fs")
 const locate = require("../lib/locate.js")
 const src = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaMath.js"), "utf8").replace(".pragma library", "")
-const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo, normalizeArtUrl, spotifyTrackUrl, youtubeThumb, coverFetchArgs }")()
+const M = new Function(src + "; return { wave, barLit, ratioAt, prevPlayer, nextPlayer, current, fmt, left, ratio, bannerWord, fullCombo, normalizeArtUrl, spotifyTrackUrl, localFilePath, toFileUrl, parseMprisMetadataReply, youtubeThumb, coverFetchArgs }")()
 const ownerSrc = fs.readFileSync(locate("modules/zenkai/mediaControls/MediaOwner.js"), "utf8").replace(".pragma library", "")
 const Owner = new Function(ownerSrc + "; return { isWallpaperPlayer }")()
 
@@ -49,10 +49,21 @@ eq(M.normalizeArtUrl("spotify:image:ab67616d0000b273123456"), "https://i.scdn.co
 eq(M.normalizeArtUrl("http://i.scdn.co/image/abc"), "https://i.scdn.co/image/abc", "i.scdn.co upgrades to https")
 eq(M.normalizeArtUrl("/tmp/cover.png"), "file:///tmp/cover.png", "plain local path converts to file://")
 eq(M.spotifyTrackUrl("spotify:track:4uLU6hMCjMI75M1A2tKUQC"), "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", "spotify:track normalized for oEmbed")
+eq(M.spotifyTrackUrl("/com/spotify/track/4uLU6hMCjMI75M1A2tKUQC"), "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", "dbus mpris:trackid normalized for oEmbed")
+eq(M.localFilePath("file:///tmp/my%20cover.png?v=1"), "/tmp/my cover.png", "decodes file:// path")
+eq(M.toFileUrl("/tmp/cache/ab c.png"), "file:///tmp/cache/ab%20c.png", "encodes path to file://")
+const gdbusSample = "(<{'mpris:trackid': <objectpath '/com/spotify/track/4uLU6hMCjMI75M1A2tKUQC'>, 'mpris:artUrl': <'https://open.spotify.com/image/ab67616d0000b273999'>, 'xesam:url': <'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'>}>,)"
+eq(M.parseMprisMetadataReply(gdbusSample), {
+    artUrl: "https://i.scdn.co/image/ab67616d0000b273999",
+    trackUrl: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+    trackId: "/com/spotify/track/4uLU6hMCjMI75M1A2tKUQC"
+}, "parses gdbus Metadata reply cleanly")
 eq(M.youtubeThumb("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg", "youtube thumb preserved")
 const cfDirect = M.coverFetchArgs("/tmp/c/abc", "https://i.scdn.co/image/abc", "")
+const cfLocal = M.coverFetchArgs("/tmp/c/abc", "file:///tmp/cover.png", "")
 const cfOembed = M.coverFetchArgs("/tmp/c/abc", "", "https://open.spotify.com/track/123")
 ok(cfDirect.length === 6 && cfDirect[0] === "sh" && cfDirect[5] === "https://i.scdn.co/image/abc", "coverFetchArgs returns curl command")
+ok(cfLocal.length === 6 && cfLocal[0] === "sh" && cfLocal[5] === "/tmp/cover.png", "coverFetchArgs snapshots local file:// covers by mtime+size")
 ok(cfOembed.length === 6 && cfOembed[0] === "sh" && cfOembed[5] === "https://open.spotify.com/track/123", "coverFetchArgs supports Spotify oEmbed fallback")
 
 // Wallpaper MPRIS player isolation (columbina live wallpaper vs genuine mpv media)

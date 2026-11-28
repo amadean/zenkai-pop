@@ -46,31 +46,83 @@ Scope {
     readonly property string artist: player?.trackArtist ?? ""
 
     // Cover art from the player (normalized for Spotify open.spotify.com/image/ &
-    // spotify:image: URIs, YouTube xesam:url fallback, and Spotify oEmbed fallback);
-    // remote HTTP(S) covers are cached via curl into ~/.cache/zenkaipop/cover-art/
-    // so Qt Image loads Spotify thumbnails reliably without CDN/TLS flakiness.
+    // spotify:image: URIs, YouTube xesam:url fallback, D-Bus Metadata probing after
+    // track switches so players that lag mpris:artUrl update without Pause/Play, and
+    // Spotify oEmbed + local file:// mtime caching into ~/.cache/zenkaipop/cover-art/).
+    property int metaRevision: 0
+    property string probedArtUrl: ""
+    property string probedTrackUrl: ""
+    property string probedTrackId: ""
+    property string staleArtUrl: ""
+    property string staleAlbum: ""
+    property string lastTrackSig: ""
+    property int probeStep: 0
+
+    readonly property string trackSig: {
+        if (player === null)
+            return ""
+        return [
+            player.trackTitle ?? "",
+            player.trackArtist ?? "",
+            player.trackAlbum ?? ""
+        ].join("\u241f")
+    }
+
     readonly property string rawTrackUrl: {
+        void root.metaRevision
         if (player === null)
             return ""
         const md = player.metadata
         const u = md ? md["xesam:url"] : undefined
-        return typeof u === "string" ? u : ""
+        const s = typeof u === "string" ? u : ""
+        return s !== "" ? s : root.probedTrackUrl
     }
 
-    readonly property string directArtUrl: {
+    readonly property string rawTrackId: {
+        void root.metaRevision
+        if (player === null)
+            return ""
+        const md = player.metadata
+        const id = md ? md["mpris:trackid"] : undefined
+        const s = typeof id === "string" ? id : ""
+        return s !== "" ? s : root.probedTrackId
+    }
+
+    readonly property string rawPlayerArtUrl: {
+        void root.metaRevision
         if (player === null)
             return ""
         const md = player.metadata
         const raw = (player.trackArtUrl && player.trackArtUrl !== "")
             ? player.trackArtUrl
             : (md && typeof md["mpris:artUrl"] === "string" ? md["mpris:artUrl"] : "")
-        const norm = MM.normalizeArtUrl(raw)
-        if (norm !== "")
-            return norm
+        return MM.normalizeArtUrl(raw)
+    }
+
+    readonly property string spotifyTrackFallback: {
+        const fromUrl = MM.spotifyTrackUrl(root.rawTrackUrl)
+        if (fromUrl !== "")
+            return fromUrl
+        return MM.spotifyTrackUrl(root.rawTrackId)
+    }
+
+    readonly property string directArtUrl: {
+        if (player === null)
+            return ""
+        if (root.probedArtUrl !== "")
+            return root.probedArtUrl
+        const candidate = root.rawPlayerArtUrl
+        if (candidate !== "") {
+            // If the player kept the previous track's artUrl on a different album while
+            // we have a Spotify track ID/URL, prefer fetching the new track's real cover.
+            const curAlbum = String(player.trackAlbum ?? "")
+            const albumChanged = curAlbum !== "" && root.staleAlbum !== "" && curAlbum !== root.staleAlbum
+            if (!(albumChanged && candidate === root.staleArtUrl && root.spotifyTrackFallback !== ""))
+                return candidate
+        }
         return MM.youtubeThumb(root.rawTrackUrl)
     }
 
-    readonly property string spotifyTrackFallback: root.directArtUrl === "" ? MM.spotifyTrackUrl(root.rawTrackUrl) : ""
     readonly property string artCacheKey: root.directArtUrl !== "" ? root.directArtUrl : root.spotifyTrackFallback
     readonly property string artCacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/zenkaipop/cover-art"
     readonly property string artCacheFile: root.artCacheKey !== "" ? (root.artCacheDir + "/" + Qt.md5(root.artCacheKey)) : ""
@@ -78,6 +130,7 @@ Scope {
     property int artGen: 0
     property int pendingArtGen: 0
     property string pendingArtFile: ""
+    property string fetchStdout: ""
 
     readonly property string artUrl: {
         if (player === null)
@@ -88,18 +141,168 @@ Scope {
     }
 
     onArtUrlChanged: console.log("[media] " + title + " | art: " + (artUrl !== "" ? artUrl : "(none)"))
-    onArtCacheKeyChanged: root.refreshCoverCache()
-
-    function refreshCoverCache() {
-        root.artGen++
+    onArtCacheKeyChanged: root.refreshCoverCache(false)
+    onPlayerChanged: {
+        root.lastTrackSig = root.trackSig
+        root.staleArtUrl = ""
+        root.staleAlbum = ""
+        root.probedArtUrl = ""
+        root.probedTrackUrl = ""
+        root.probedTrackId = ""
         root.cachedArtUrl = ""
+        root.probeStep = 0
+        artProbeTimer.stop()
+        if (dbusProbeProc.running)
+            dbusProbeProc.running = false
+        if (player !== null) {
+            root.refreshCoverCache(true)
+            root.scheduleArtProbe(true)
+        }
+    }
+    onTrackSigChanged: {
+        if (root.trackSig !== root.lastTrackSig) {
+            root.onTrackEvent(root.lastTrackSig !== "")
+        }
+    }
+
+    Connections {
+        target: root.player
+        ignoreUnknownSignals: true
+
+        function onTrackChanged() {
+            root.onTrackEvent(root.lastTrackSig !== "")
+        }
+        function onMetadataChanged() {
+            root.metaRevision++
+            root.refreshCoverCache(false)
+            if (root.directArtUrl === "" || (root.staleArtUrl !== "" && root.directArtUrl === root.staleArtUrl))
+                root.scheduleArtProbe(false)
+        }
+        function onTrackArtUrlChanged() {
+            root.metaRevision++
+            if (root.rawPlayerArtUrl !== "" && root.rawPlayerArtUrl !== root.staleArtUrl)
+                root.probedArtUrl = root.rawPlayerArtUrl
+            root.refreshCoverCache(false)
+        }
+        function onPlaybackStateChanged() {
+            root.metaRevision++
+            root.refreshCoverCache(false)
+        }
+    }
+
+    function onTrackEvent(keepStaleRef) {
+        const nextSig = root.trackSig
+        const changed = nextSig !== root.lastTrackSig
+        if (changed && keepStaleRef) {
+            root.staleArtUrl = root.rawPlayerArtUrl
+            root.staleAlbum = String(player?.trackAlbum ?? "")
+        } else if (nextSig === "") {
+            root.staleArtUrl = ""
+            root.staleAlbum = ""
+        }
+        root.lastTrackSig = nextSig
+        root.probedArtUrl = ""
+        root.probedTrackUrl = ""
+        root.probedTrackId = ""
+        root.metaRevision++
+        if (changed)
+            root.cachedArtUrl = ""
+        root.refreshCoverCache(true)
+        root.scheduleArtProbe(true)
+    }
+
+    function scheduleArtProbe(reset) {
+        if (player === null) {
+            artProbeTimer.stop()
+            return
+        }
+        if (reset) {
+            root.probeStep = 0
+            artProbeTimer.interval = 250
+            artProbeTimer.restart()
+        } else if (!artProbeTimer.running && !dbusProbeProc.running && root.probeStep < 3) {
+            artProbeTimer.interval = root.probeStep === 0 ? 250 : (root.probeStep === 1 ? 500 : 850)
+            artProbeTimer.restart()
+        }
+    }
+
+    Timer {
+        id: artProbeTimer
+        onTriggered: {
+            if (root.player === null)
+                return
+            // Also re-check local file:// covers that a player overwrote slightly after track change.
+            if (MM.localFilePath(root.directArtUrl) !== "")
+                root.refreshCoverCache(true)
+            const dbus = String(root.player.dbusName ?? "")
+            if (dbus !== "" && !dbusProbeProc.running) {
+                dbusProbeProc.command = [
+                    "gdbus", "call", "--session",
+                    "--dest", dbus,
+                    "--object-path", "/org/mpris/MediaPlayer2",
+                    "--method", "org.freedesktop.DBus.Properties.Get",
+                    "org.mpris.MediaPlayer2.Player", "Metadata"
+                ]
+                dbusProbeProc.running = true
+            } else {
+                root.advanceArtProbe()
+            }
+        }
+    }
+
+    function advanceArtProbe() {
+        root.probeStep++
+        const needMore = root.probeStep < 3
+            && (root.directArtUrl === ""
+                || (root.staleArtUrl !== "" && root.directArtUrl === root.staleArtUrl)
+                || MM.localFilePath(root.directArtUrl) !== "")
+        if (needMore && root.player !== null) {
+            artProbeTimer.interval = root.probeStep === 1 ? 500 : 850
+            artProbeTimer.restart()
+        }
+    }
+
+    Process {
+        id: dbusProbeProc
+        property string outText: ""
+        stdout: StdioCollector {
+            onStreamFinished: dbusProbeProc.outText = text
+        }
+        onExited: code => {
+            if (code === 0 && dbusProbeProc.outText !== "" && root.player !== null) {
+                const parsed = MM.parseMprisMetadataReply(dbusProbeProc.outText)
+                if (parsed.trackUrl !== "")
+                    root.probedTrackUrl = parsed.trackUrl
+                if (parsed.trackId !== "")
+                    root.probedTrackId = parsed.trackId
+                if (parsed.artUrl !== "" && parsed.artUrl !== root.probedArtUrl) {
+                    const albumChanged = String(root.player.trackAlbum ?? "") !== ""
+                        && root.staleAlbum !== ""
+                        && String(root.player.trackAlbum ?? "") !== root.staleAlbum
+                    if (!(albumChanged && parsed.artUrl === root.staleArtUrl && root.spotifyTrackFallback !== "")) {
+                        root.probedArtUrl = parsed.artUrl
+                        root.metaRevision++
+                        root.refreshCoverCache(false)
+                    }
+                }
+            }
+            dbusProbeProc.outText = ""
+            root.advanceArtProbe()
+        }
+    }
+
+    function refreshCoverCache(forceReset) {
+        if (forceReset)
+            root.artGen++
         coverFetchDelay.stop()
         if (coverDownloader.running)
             coverDownloader.running = false
-        if (player === null || root.artCacheKey === "")
+        if (player === null || root.artCacheKey === "") {
+            root.cachedArtUrl = ""
             return
-        if (root.directArtUrl.startsWith("file://"))
-            return
+        }
+        if (forceReset && !MM.localFilePath(root.directArtUrl))
+            root.cachedArtUrl = ""
         coverFetchDelay.restart()
     }
 
@@ -114,6 +317,7 @@ Scope {
                 return
             root.pendingArtGen = root.artGen
             root.pendingArtFile = root.artCacheFile
+            root.fetchStdout = ""
             coverDownloader.command = args
             coverDownloader.running = true
         }
@@ -121,9 +325,16 @@ Scope {
 
     Process {
         id: coverDownloader
+        stdout: StdioCollector {
+            onStreamFinished: root.fetchStdout = text.trim()
+        }
         onExited: code => {
-            if (code === 0 && root.pendingArtGen === root.artGen && root.pendingArtFile === root.artCacheFile)
-                root.cachedArtUrl = Qt.resolvedUrl(root.pendingArtFile)
+            if (code === 0 && root.pendingArtGen === root.artGen && root.pendingArtFile === root.artCacheFile) {
+                const target = root.fetchStdout !== "" ? root.fetchStdout : root.pendingArtFile
+                const resolved = MM.toFileUrl(target)
+                if (resolved !== "" && resolved !== root.cachedArtUrl)
+                    root.cachedArtUrl = resolved
+            }
         }
     }
 

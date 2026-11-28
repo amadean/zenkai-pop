@@ -56,8 +56,8 @@ function normalizeArtUrl(raw) {
     return s;
 }
 
-// Normalize a Spotify track link (spotify:track:<id> or https://open.spotify.com/track/<id>)
-// so oEmbed can resolve cover art if the player omitted mpris:artUrl.
+// Normalize a Spotify track link / trackid (spotify:track:<id>, /com/spotify/track/<id>,
+// or https://open.spotify.com/track/<id>) so oEmbed can resolve cover art if missing.
 function spotifyTrackUrl(url) {
     if (typeof url !== "string")
         return "";
@@ -65,10 +65,58 @@ function spotifyTrackUrl(url) {
     var m = s.match(/^spotify:track:([A-Za-z0-9]+)$/i);
     if (m)
         return "https://open.spotify.com/track/" + m[1];
+    m = s.match(/^\/com\/spotify\/track\/([A-Za-z0-9]+)$/i);
+    if (m)
+        return "https://open.spotify.com/track/" + m[1];
     m = s.match(/^https?:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)/i);
     if (m)
         return "https://open.spotify.com/track/" + m[1];
     return "";
+}
+
+// Extract local filesystem path from a file:// URL or absolute path, else "".
+function localFilePath(url) {
+    var s = String(url === undefined || url === null ? "" : url).trim();
+    if (s === "")
+        return "";
+    if (s.indexOf("file://") === 0) {
+        s = s.slice(7).split(/[?#]/)[0];
+        try { s = decodeURIComponent(s); } catch (e) {}
+        return s.charAt(0) === "/" ? s : "";
+    }
+    return s.charAt(0) === "/" ? s : "";
+}
+
+// Encode a local filesystem path cleanly as a file:// URL.
+function toFileUrl(filePath) {
+    var s = String(filePath === undefined || filePath === null ? "" : filePath);
+    if (s === "")
+        return "";
+    if (s.indexOf("file://") === 0)
+        return s;
+    return "file://" + s.split("/").map(encodeURIComponent).join("/");
+}
+
+// Parse gdbus Properties.Get(..., 'Metadata') output for mpris:artUrl, xesam:url, mpris:trackid.
+function parseMprisMetadataReply(text) {
+    var out = { artUrl: "", trackUrl: "", trackId: "" };
+    var s = String(text || "");
+    if (!s)
+        return out;
+    function grab(key) {
+        var idx = s.indexOf("'" + key + "'");
+        if (idx < 0)
+            idx = s.indexOf('"' + key + '"');
+        if (idx < 0)
+            return "";
+        var sub = s.slice(idx);
+        var m = sub.match(/:\s*(?:<(?:objectpath\s+)?)?(?:'([^']*)'|"([^"]*)")/);
+        return m ? (m[1] !== undefined ? m[1] : (m[2] || "")) : "";
+    }
+    out.artUrl = normalizeArtUrl(grab("mpris:artUrl"));
+    out.trackUrl = grab("xesam:url");
+    out.trackId = grab("mpris:trackid");
+    return out;
 }
 
 // A YouTube watch / short / youtu.be link -> its 16:9 thumbnail, else "".
@@ -79,21 +127,30 @@ function youtubeThumb(url) {
     return m ? "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg" : "";
 }
 
-// Build an atomic curl shell command array (PID-scoped temp file) for caching
-// remote cover art URLs (or Spotify oEmbed thumbnails when artUrl is empty).
+// Build an atomic shell command array (PID-scoped temp file) for caching
+// cover art URLs (local file:// mtime+size snapshot, HTTP(S) curl, or Spotify oEmbed).
+// Prints the final resolved local cache file path to stdout on success.
 function coverFetchArgs(filePath, artUrl, spotifyTrack) {
     if (!filePath || (!artUrl && !spotifyTrack))
         return [];
+    var local = localFilePath(artUrl);
+    if (local !== "") {
+        return [
+            "sh", "-c",
+            "base=\"$1\"; src=\"$2\"; [ -s \"$src\" ] || exit 1; sig=$(stat -c '%Y-%s' \"$src\" 2>/dev/null || echo 0); out=\"${base}-${sig}\"; mkdir -p \"$(dirname \"$base\")\"; [ -s \"$out\" ] || { tmp=\"${out}.tmp.$$\"; cp -f \"$src\" \"$tmp\" && mv -f \"$tmp\" \"$out\" || rm -f \"$tmp\" \"$out\"; }; [ -s \"$out\" ] && printf '%s\\n' \"$out\"",
+            "cover-fetch", filePath, local
+        ];
+    }
     if (artUrl) {
         return [
             "sh", "-c",
-            "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$2\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } || { rm -f \"$tmp\" \"$1\"; exit 1; }",
+            "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$2\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } && [ -s \"$1\" ] && printf '%s\\n' \"$1\" || { rm -f \"$tmp\" \"$1\"; exit 1; }",
             "cover-fetch", filePath, artUrl
         ];
     }
     return [
         "sh", "-c",
-        "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { thumb=$(curl -fsSL -A 'Mozilla/5.0' --max-time 10 \"https://open.spotify.com/oembed?url=$2\" | sed -n 's/.*\"thumbnail_url\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | sed 's|\\\\/|/|g' | head -n 1); [ -n \"$thumb\" ] && curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$thumb\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } || { rm -f \"$tmp\" \"$1\"; exit 1; }",
+        "mkdir -p \"$(dirname \"$1\")\"; tmp=\"$1.tmp.$$\"; { [ -s \"$1\" ] || { thumb=$(curl -fsSL -A 'Mozilla/5.0' --max-time 10 \"https://open.spotify.com/oembed?url=$2\" | sed -n 's/.*\"thumbnail_url\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | sed 's|\\\\/|/|g' | head -n 1); [ -n \"$thumb\" ] && curl -fsSL -A 'Mozilla/5.0' --max-time 15 \"$thumb\" -o \"$tmp\" && mv -f \"$tmp\" \"$1\"; }; } && [ -s \"$1\" ] && printf '%s\\n' \"$1\" || { rm -f \"$tmp\" \"$1\"; exit 1; }",
         "cover-fetch", filePath, spotifyTrack
     ];
 }

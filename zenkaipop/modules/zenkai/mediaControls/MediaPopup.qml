@@ -147,6 +147,8 @@ ZenkaiPopup {
     readonly property string art: {
         if (!root.hasPlayer)
             return ""
+        if (root.featured && root.source && root.source.artUrl !== "")
+            return root.source.artUrl
         const md = root.p.metadata
         const raw = (root.p.trackArtUrl && root.p.trackArtUrl !== "")
             ? root.p.trackArtUrl
