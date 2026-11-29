@@ -196,9 +196,7 @@ ShellRoot {
     // header comment for the exact hyprland.lua binds to add.
     OSDPopup {}
 
-    // "● REC" in the top-right corner while the screen is being recorded
-    // (RecordingIndicator.qml); click it to stop.
-    RecordingIndicator {}
+    // RecordingIndicator capsule removed so no floating REC pill appears while recording.
 
     // The reload report (ReloadPopup.qml): "Shell reloaded" after a
     // successful reload, and a card with Quickshell's error text when a
