@@ -83,8 +83,10 @@ Item {
         root.st = [new Array(n).fill(0), new Array(n).fill(0), new Array(n).fill(0)]
     }
 
-    onColsChanged: root.resetState()
-    Component.onCompleted: root.resetState()
+    onColsChanged: { root.resetState(); Qt.callLater(root.rebuild) }
+    onWidthChanged: Qt.callLater(root.rebuild)
+    onHeightChanged: Qt.callLater(root.rebuild)
+    Component.onCompleted: { root.resetState(); Qt.callLater(root.rebuild) }
 
     function rebuild() {
         const e = root.engine
